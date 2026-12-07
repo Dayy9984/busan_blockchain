@@ -24,6 +24,7 @@ const mem = {
   history: [],
   generating: false,
   panelVisible: false,
+  overlayTab: null,
   category: 'general',
   ad: null,
   shownAt: null,
@@ -101,7 +102,30 @@ function publicState() {
   });
 }
 
+// 화면 안 오버레이: 생성 중인 AI 탭에 우리 레이어로 광고를 띄운다(사이트 DOM은 바꾸지 않음).
+function surfaceVisible() {
+  return mem.panelVisible || mem.overlayTab != null;
+}
+
+function pushOverlay() {
+  if (mem.overlayTab == null) return;
+  const st = publicState();
+  const msg = {
+    type: 'JAMKKAN_OVERLAY',
+    show: Boolean(st && st.consented && st.status === 'thinking' && st.ad),
+    ad: st?.ad || null,
+    categoryName: st?.categoryName || '',
+    shownAt: st?.shownAt || null,
+    holdMs: st?.holdMs || 5000,
+    credited: Boolean(st?.credited),
+    todayPoints: st?.todayPoints || 0,
+    url: mem.ad?.url || '',
+  };
+  try { chrome.tabs.sendMessage(mem.overlayTab, msg).catch?.(() => {}); } catch { /* 탭이 닫힘 */ }
+}
+
 function push() {
+  pushOverlay();
   if (!mem.port) return;
   const state = publicState();
   if (!state) return;
@@ -178,7 +202,7 @@ function scheduleHold() {
 
 function checkCredit(now = Date.now()) {
   if (!viewEligible({
-    panelVisible: mem.panelVisible,
+    panelVisible: surfaceVisible(),
     generating: mem.generating,
     shownAt: mem.shownAt,
     credited: Boolean(mem.creditedNonce),
@@ -220,7 +244,7 @@ function checkCredit(now = Date.now()) {
 }
 
 async function maybeOffer() {
-  if (!mem.consented || !mem.generating || !mem.panelVisible) return;
+  if (!mem.consented || !mem.generating || !surfaceVisible()) return;
   if (mem.ad && mem.shownAt && !mem.creditedNonce) return;
   if (mem.offering) {
     mem.offerAgain = true;
@@ -230,7 +254,7 @@ async function maybeOffer() {
   const token = mem.epoch;
   try {
     await ensureAds(false);
-    if (token !== mem.epoch || !mem.generating || !mem.panelVisible) return;
+    if (token !== mem.epoch || !mem.generating || !surfaceVisible()) return;
     if (mem.ad && mem.shownAt && !mem.creditedNonce) return;
     const now = Date.now();
     const picked = chooseAd({
@@ -531,8 +555,12 @@ function wire() {
     readyPromise.then(() => {
       const safe = acceptContentMessage(msg);
       if (!safe || !mem.consented || mem.sim) return;
+      if (sender?.tab?.id != null && safe.type === 'GENERATING') {
+        if (safe.generating) mem.overlayTab = sender.tab.id;
+      }
       if (safe.type === 'CLASSIFIED') onClassified(safe.category);
       else onGenerating(safe.generating);
+      if (safe.type === 'GENERATING' && !safe.generating) { pushOverlay(); mem.overlayTab = null; }
     }).catch(() => {});
     return false;
   });

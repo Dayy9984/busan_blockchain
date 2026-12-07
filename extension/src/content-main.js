@@ -109,3 +109,8 @@ function start(current) {
 
   scan();
 }
+
+// 화면 안 광고 레이어
+import('./overlay.js').then(({ renderOverlay }) => {
+  try { chrome.runtime.onMessage.addListener((msg) => { renderOverlay(msg); return false; }); } catch { /* 확장 재로드 */ }
+}).catch(() => {});

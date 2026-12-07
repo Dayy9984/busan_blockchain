@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>잠깐 · AI 대기 시간 광고 네트워크</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+  /* ===== 아이소 플랫폼 토큰 ===== */
+  :root {
+    --bg:      #ECEFF4;
+    --paper:   #FFFFFF;
+    --ink:     #16202D;
+    --ink-2:   #2F3A4B;
+    --muted:   #4F5B6E;
+    --hair:    #A6B0C0;
+    --grid:    #CDD4DE;
+    --n-top:   #C9D0DA;  --n-left: #AAB4C2;  --n-right: #8D99AB;
+    --w-top:   #FFFFFF;  --w-left: #DCE1E8;  --w-right: #BFC7D3;
+    --c-top:   #4C7BEA;  --c-left: #2E58BD;  --c-right: #1D3B8A;
+    --c-ink:   #23469C;
+    --plane:   rgba(76,123,234,.12);
+    --mono: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --body-top: 29cqh; --body-bot: 11cqh;
+    --sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); overflow: hidden; }
+  body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .sl-frame { background: var(--bg); }
+
+  .slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility .35s; background: var(--bg); word-break: keep-all; overflow: hidden; }
+  .slide.active { opacity: 1; visibility: visible; }
+
+  .top { position: absolute; top: 4.6cqh; left: 5cqw; right: 5cqw; display: flex; justify-content: space-between; align-items: flex-start; }
+  .kicker { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 0.95cqw; font-weight: 600; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
+
+  .head { position: absolute; top: 10.4cqh; left: 5cqw; width: 90cqw; }
+  .head h2 { font-size: 2.75cqw; font-weight: 700; line-height: 1.2; letter-spacing: -0.025em; color: var(--ink); max-height: calc(2.75cqw * 1.2 * 2); overflow: hidden; }
+  .head { height: 16.3cqh; display: flex; flex-direction: column; padding-bottom: 1.7cqw; }
+  .head .sub { margin-top: auto; font-size: 1.4cqw; font-weight: 700; letter-spacing: -0.015em; line-height: 1.4; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stage { position: absolute; top: var(--body-top); bottom: var(--body-bot); left: 5cqw; right: 5cqw; }
+  .stage > svg { position: absolute; top: 0; display: block; overflow: visible; }
+
+  .foot { position: absolute; left: 5cqw; right: 5cqw; bottom: 3.6cqh; display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px solid var(--hair); padding-top: 1.3cqh; }
+  .source { font-size: 0.75cqw; font-weight: 400; color: var(--muted); line-height: 1.4; }
+  .source b { font-weight: 400; color: var(--ink-2); }
+  .doc { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 0.95cqw; color: var(--muted); letter-spacing: .04em; white-space: nowrap; }
+
+  .panel { position: absolute; top: 0; right: 0; width: 26cqw; }
+  .panel .pq { font-size: 1.1cqw; font-weight: 650; color: var(--ink); }
+  .panel .big { margin-top: 0.6cqh; font-size: 6.4cqw; font-weight: 300; letter-spacing: -0.04em; line-height: 1; color: var(--ink); white-space: nowrap; }
+  .panel .big small { font-size: 1.7cqw; font-weight: 600; letter-spacing: -0.01em; margin-left: 0.4cqw; }
+  .panel .pn { margin-top: 1.6cqh; font-size: 1.05cqw; line-height: 1.55; color: var(--ink-2); }
+  .panel .rule { margin-top: 2.4cqh; border-top: 1.5px solid var(--ink); }
+  .rows { list-style: none; }
+  .rows li { display: flex; justify-content: space-between; align-items: baseline; gap: 1cqw; padding: 1.25cqh 0; border-bottom: 1px solid var(--hair); font-size: 1.05cqw; color: var(--ink-2); }
+  .rows li span:last-child { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .rows li .sw { display: inline-block; width: 2.6cqw; height: 0; vertical-align: middle; margin-right: 0.7cqw; border-top: 2px solid var(--ink-2); }
+  .rows li .sw.dash { border-top-style: dashed; border-color: var(--muted); }
+  .rows li .sw.dot { border-top: 3px dotted var(--c-left); }
+  .rows li.key span:first-child { color: var(--ink); font-weight: 650; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 0.6cqh 1.6cqw; margin-top: 2.2cqh; font-size: 1cqw; color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 0.5cqw; }
+  .legend svg { width: 1.5cqw; height: 1.5cqw; }
+
+  svg text { font-family: var(--sans); fill: var(--ink); }
+  .f-t, .f-l, .f-r { stroke-width: .8; stroke-linejoin: round; }
+  .k-n .f-t { fill: var(--n-top); }  .k-n .f-l { fill: var(--n-left); }  .k-n .f-r { fill: var(--n-right); }
+  .k-n polygon, .k-w polygon, .k-h polygon { stroke: #7F8BA0; }
+  .k-w .f-t, .k-h .f-t { fill: var(--w-top); }  .k-w .f-l, .k-h .f-l { fill: var(--w-left); }  .k-w .f-r, .k-h .f-r { fill: var(--w-right); }
+  .k-h .f-x { fill: url(#iso-hatch); stroke: none; }
+  .k-c polygon { stroke: #6B93F0; }
+  .k-c .f-t { fill: var(--c-top); }  .k-c .f-l { fill: var(--c-left); }  .k-c .f-r { fill: var(--c-right); }
+  .hatch-line { stroke: #7F8BA0; stroke-width: 1.1; }
+  .lat { stroke: var(--grid); stroke-width: .8; fill: none; }
+  .floor { fill: rgba(255,255,255,.45); stroke: var(--hair); stroke-width: .8; }
+  .plane { fill: var(--plane); stroke: var(--c-top); stroke-width: 1.2; }
+  .ldr { stroke: #8A95A8; stroke-width: 1; fill: none; }
+  .ldr-dot { fill: #8A95A8; }
+  .el-line { stroke: var(--c-left); stroke-width: 1.2; stroke-dasharray: 4 3; fill: none; }
+  .el-datum { stroke: var(--c-left); stroke-width: 1.4; }
+  .el-tri { fill: var(--c-left); }
+  .el-k { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 15.5px; font-weight: 600; fill: var(--muted); letter-spacing: .06em; }
+  .el-v { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 600; fill: var(--c-ink); }
+  .lb { font-size: 17px; font-weight: 650; }
+  .lb-s { font-size: 16px; fill: var(--ink-2); }
+  .lb-m { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 600; fill: var(--muted); letter-spacing: .04em; }
+  .lb-v { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 600; }
+  .lb-num { font-size: 19px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .lb-l { font-size: 19px; font-weight: 700; }
+  .lb-code { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 600; }
+  .lb-ls { font-size: 17px; fill: var(--ink-2); }
+  .co-big { font-size: 56px; font-weight: 300; letter-spacing: -0.03em; }
+  .co-big tspan.k { font-weight: 650; }
+  .halo { paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+  .halo-w { paint-order: stroke; stroke: #F7F8FA; stroke-width: 5px; stroke-linejoin: round; }
+  .ln-rt { stroke: var(--ink-2); stroke-width: 1.6; fill: none; }
+  .ln-bt { stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 6 4; fill: none; }
+  .ln-mn { stroke: #7F8BA0; stroke-width: 2; stroke-dasharray: 1.5 4; stroke-linecap: round; fill: none; }
+  .ln-mn.hub { stroke: var(--c-left); stroke-width: 2.6; }
+  .route { stroke: #8A95A8; stroke-width: 1.4; stroke-dasharray: 5 4; fill: none; }
+  .route.api { stroke: var(--c-left); stroke-width: 2.2; stroke-dasharray: none; }
+  .tick { stroke: var(--ink-2); stroke-width: 1; }
+
+  .cover-l { position: absolute; left: 6cqw; top: 0; bottom: 0; width: 40cqw; }
+  .lockup { position: absolute; top: 7cqh; display: flex; align-items: center; gap: 0.8cqw; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1cqw; font-weight: 600; letter-spacing: .22em; color: var(--ink); }
+  .lockup svg { width: 1.6cqw; height: 1.6cqw; }
+  .cover-k { position: absolute; top: 24cqh; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 0.95cqw; font-weight: 600; letter-spacing: .08em; color: var(--muted); }
+  .cover-l h1 { position: absolute; top: 29.5cqh; font-size: 4.7cqw; font-weight: 750; line-height: 1.12; letter-spacing: -0.04em; }
+  .cover-l .sub { position: absolute; top: 55cqh; width: 36cqw; font-size: 1.35cqw; line-height: 1.55; color: var(--ink-2); }
+  .meta { position: absolute; bottom: 9cqh; left: 0; width: 38cqw; display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 1.6cqw; border-top: 1px solid var(--hair); padding-top: 1.6cqh; }
+  .meta dt { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 0.95cqw; font-weight: 600; letter-spacing: .08em; color: var(--muted); }
+  .meta dd { margin-top: 0.8cqh; font-size: 1.1cqw; font-weight: 600; color: var(--ink); }
+  .cover-scene { position: absolute; left: 44cqw; top: 0; width: 56cqw; height: 100cqh; }
+  .cover .top { left: auto; }
+
+  .ledger { position: absolute; left: 5cqw; right: 5cqw; top: var(--body-top); bottom: var(--body-bot); list-style: none; border-top: 1.5px solid var(--ink); display: flex; flex-direction: column; }
+  .ledger li { flex: 1; display: grid; grid-template-columns: 4cqw 13cqw 1fr 17cqw 6cqw; align-items: center; gap: 1.4cqw; padding: 2.5cqh 0; border-bottom: 1px solid var(--hair); }
+  .ledger .lc { display: flex; align-items: center; gap: 0.6cqw; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1.05cqw; font-weight: 600; color: var(--muted); }
+  .ledger .lc svg { width: 1.5cqw; height: 1.5cqw; }
+  .ledger .ln { font-size: 1.4cqw; font-weight: 700; }
+  .ledger .lt { font-size: 1.12cqw; line-height: 1.5; color: var(--ink-2); }
+  .ledger .lk { font-size: 2.3cqw; font-weight: 300; letter-spacing: -0.03em; white-space: nowrap; }
+  .ledger .lk small { display: block; font-size: 0.95cqw; font-weight: 500; letter-spacing: 0; color: var(--muted); margin-top: 0.3cqh; }
+  .ledger .lp { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1cqw; font-weight: 600; color: var(--ink); text-align: right; }
+  .ledger li.key .ln { color: var(--ink); }
+
+  .phases { list-style: none; }
+  .phases li { padding: 1.5cqh 0 1.6cqh; border-bottom: 1px solid var(--hair); }
+  .phases .ph { display: flex; align-items: baseline; gap: 0.8cqw; }
+  .phases .pc { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1cqw; font-weight: 600; color: var(--muted); }
+  .phases .pt { font-size: 1.15cqw; font-weight: 700; }
+  .phases .pm { margin-left: auto; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 0.95cqw; font-weight: 600; color: var(--ink-2); }
+  .phases .pd { margin-top: 0.6cqh; font-size: 1cqw; line-height: 1.5; color: var(--ink-2); }
+
+  .panel.left { left: 0; right: auto; width: 24cqw; }
+
+  .close-l { position: absolute; left: 5cqw; top: var(--body-top); bottom: var(--body-bot); width: 46cqw; }
+  .close-head { position: absolute; top: 10.4cqh; left: 5cqw; width: 90cqw; }
+  .ask { position: absolute; top: 0; left: 0; width: 46cqw; border-top: 1.5px solid var(--ink); background: var(--plane); padding: 1.8cqh 1.4cqw 1.2cqh; }
+  .ask .ak { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 0.95cqw; font-weight: 600; letter-spacing: .06em; color: var(--muted); }
+  .ask .av { margin-top: 0.6cqh; font-size: 2.2cqw; font-weight: 300; letter-spacing: -0.02em; color: var(--ink); }
+  .ask .av b { font-weight: 700; }
+  .ask .rows li { padding: 0.9cqh 0; font-size: 1cqw; }
+  .ask .rows li:last-child { border-bottom: 0; }
+  .ask .rows li span:last-child { font-family: var(--sans); font-weight: 600; }
+  .steps { position: absolute; top: 31cqh; left: 0; width: 46cqw; list-style: none; border-top: 1.5px solid var(--ink); }
+  .steps li { display: grid; grid-template-columns: 9.5cqw 1fr; gap: 1.2cqw; padding: 1.5cqh 0; border-bottom: 1px solid var(--hair); }
+  .steps .sd { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1.05cqw; font-weight: 600; color: var(--ink); }
+  .steps .st { font-size: 1.15cqw; font-weight: 700; }
+  .steps .so { margin-top: 0.3cqh; font-size: 1cqw; color: var(--ink-2); }
+  .contact { position: absolute; bottom: calc(4.6cqh - var(--body-bot)); left: 0; font-size: 1cqw; color: var(--ink-2); }
+  .contact b { font-weight: 650; color: var(--ink); }
+  .close-scene { position: absolute; left: 55cqw; top: var(--body-top); width: 41cqw; height: calc(100cqh - var(--body-top) - 4cqh); }
+
+  /* ===== 확장: 비교표 (.rows를 3열로 늘림) ===== */
+  .cmp { position: absolute; top: 0; left: 0; width: 60cqw; list-style: none; border-top: 1.5px solid var(--ink); }
+  .cmp li { display: grid; grid-template-columns: 10cqw 1fr 1fr; gap: 1.4cqw; align-items: baseline; padding: 1.25cqh 0; border-bottom: 1px solid var(--hair); font-size: 1.05cqw; line-height: 1.45; color: var(--ink-2); }
+  .cmp li.hd { font-family: var(--mono); font-size: 0.95cqw; font-weight: 600; letter-spacing: .06em; color: var(--muted); padding: 1cqh 0; }
+  .cmp li span:first-child { font-weight: 650; color: var(--ink); }
+  .cmp li span:last-child { color: var(--ink); font-weight: 600; }
+  .cmp li.key { background: var(--plane); }
+
+  @media print {
+    html, body { overflow: visible; }
+    .slide { position: relative !important; opacity: 1 !important; visibility: visible !important; transform: none !important; width: 100%; height: 100cqh; break-after: page; }
+  }
+</style>
+<style id="sl-169">
+  html, body { height: 100%; }
+  .sl-frame {
+    position: fixed; inset: 0; margin: auto;
+    width: min(100vw, calc(100vh * 16 / 9));
+    height: min(100vh, calc(100vw * 9 / 16));
+    container-type: size;
+    contain: layout;
+    overflow: hidden;
+  }
+  html:fullscreen, html:fullscreen body { background: #000 !important; background-image: none !important; }
+  html:-webkit-full-screen, html:-webkit-full-screen body { background: #000 !important; background-image: none !important; }
+  html:fullscreen body::before, html:fullscreen body::after { display: none !important; }
+  html:-webkit-full-screen body::before, html:-webkit-full-screen body::after { display: none !important; }
+  @media print { html, body, body * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; } }
+  @page { size: 1600px 900px; margin: 0; }
+  @media print {
+    .sl-frame { position: static; width: auto; height: auto; overflow: visible; container-type: normal; }
+  }
+</style>
+</head>
+<body>
+<div class="sl-frame">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="iso-hatch" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-30)">
+      <line class="hatch-line" x1="0" y1="0" x2="0" y2="7"/>
+    </pattern>
+  </defs>
+</svg>
+
+<!-- ===================== 01 표지 ===================== -->
+<section class="slide cover active" data-id="cover" data-hd-skip>
+  <div class="cover-l">
+    <div class="lockup"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 21,7 12,12 3,7" fill="#4C7BEA"/><polygon points="3,7 12,12 12,22 3,17" fill="#2E58BD"/><polygon points="21,7 12,12 12,22 21,17" fill="#1D3B8A"/></svg>JAMKKAN · 잠깐</div>
+    <div class="cover-k">BUSAN BLOCKCHAIN HACKATHON 2026 · TRACK 02 SOLANA VENTURE</div>
+    <h1>AI 대기 시간<br>광고 네트워크</h1>
+    <p class="sub" data-hd="sub">AI가 답을 쓰는 동안만 맥락 광고를 띄우고, 광고비 60%를 사용자 포인트로 돌려주는 솔라나 정산 네트워크임</p>
+    <dl class="meta">
+      <div><dt>수신</dt><dd>부산 블록체인 해커톤 심사위원</dd></div>
+      <div><dt>일자</dt><dd>2026.12.09</dd></div>
+      <div><dt>버전</dt><dd>MVP v0.1</dd></div>
+    </dl>
+  </div>
+  <!-- 표지 장면: 투영 X = 448 + (x − y) × 0.866 × 36, Y = 280 + (x + y) × 0.5 × 36 − z × 36 (u = 36, 바닥 14 × 14단위) -->
+  <svg class="cover-scene" id="sc-cover" data-fig viewBox="0 0 896 900" aria-label="AI 도구 9곳이 4개 층 정산 플랫폼 하나로 모이는 아이소 장면"></svg>
+</section>
+
+<!-- ===================== 02 요약 ===================== -->
+<section class="slide" data-id="summary" data-hd-nosub>
+  <div class="top"><div class="kicker" data-k="요약 / EXECUTIVE SUMMARY"></div></div>
+  <div class="head">
+    <h2 data-hd="title">AI 대기 시간을 광고 지면으로 바꾸고 광고비 60%를 사용자에게 돌려줌</h2>
+  </div>
+  <ol class="ledger" data-hd="body">
+    <li><span class="lc"><svg viewBox="0 0 24 24" class="cube-n"></svg>01</span><span class="ln">문제</span><span class="lt">AI가 답을 쓰는 시간은 길어지지만 그 주의력의 대가는 사용자에게 가지 않음</span><span class="lk">하루 48분<small>에이전트 쓰는 개발자 대기 (팀 추정)</small></span><span class="lp" data-ref="load"></span></li>
+    <li><span class="lc"><svg viewBox="0 0 24 24" class="cube-n"></svg>02</span><span class="ln">차별점</span><span class="lt">ChatGPT 광고는 무료 이용자에게만 뜨고 수익은 OpenAI가 가짐. 잠깐은 유료 이용자와 다른 AI 도구까지 닿음</span><span class="lk">4곳<small>ChatGPT·Claude·Gemini 웹, Claude Code</small></span><span class="lp" data-ref="vs"></span></li>
+    <li><span class="lc"><svg viewBox="0 0 24 24" class="cube-w"></svg>03</span><span class="ln">개인정보</span><span class="lt">주제 판단과 광고 선택을 기기 안에서 끝내 대화 내용은 서버와 블록체인 어디에도 남지 않음</span><span class="lk">0자<small>기기 밖으로 나가는 프롬프트</small></span><span class="lp" data-ref="target,sec"></span></li>
+    <li class="key"><span class="lc"><svg viewBox="0 0 24 24" class="cube-c"></svg>04</span><span class="ln">포인트와 정산</span><span class="lt">광고비 예치, 정산 루트, 분배 비율을 솔라나에 기록하고 비율은 세 그룹 투표로만 바꿈</span><span class="lk">6,000P<small>CPM 1만 원 광고 1,000회당 사용자 몫</small></span><span class="lp" data-ref="point,gov"></span></li>
+  </ol>
+  <div class="foot"><div class="source"><b>출처:</b> 잠깐 MVP 설계, OpenAI 「Testing ads in ChatGPT」(2026.08.11 갱신), 팀 추정</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
+</section>
+
+<!-- ===================== 03 대기 시간 ===================== -->
+<section class="slide" data-id="load">
+  <div class="top"><div class="kicker" data-k="문제 / WAITING TIME"></div></div>
+  <div class="head">
+    <h2 data-hd="title">에이전트를 쓰는 개발자는 하루 48분을 AI 응답 대기로 보냄</h2>
+    <p class="sub" data-hd="sub">사용 유형별 하루 AI 응답 대기 시간(분, 팀 가정 기준)</p>
+  </div>
+  <div class="stage" data-hd="body">
+    <!-- 아이소 막대: X = 130 + (x − y) × 0.866 × 40, Y = 470 + (x + y) × 0.5 × 40 − z × 40. 막대 i: x = k·i, y = −k·i, k = 9.2 ÷ (n − 1), 높이 z = 분 ÷ per, per = 최댓값 ÷ 8.23 -->
+    <svg id="sc-load" viewBox="0 0 944 540" style="left:0; width:59cqw; height:60cqh" aria-label="사용 유형별 하루 AI 대기 시간 아이소 막대"></svg>
+    <div class="panel">
+      <div class="pq">하루 대기 (개발자, CLI 에이전트)</div>
+      <div class="big">48<small>분</small></div>
+      <p class="pn">하루 지시 40회와 응답 1회 평균 72초로 계산함. 이 시간 동안 사용자는 화면 앞에서 결과를 기다림</p>
+      <div class="rule"></div>
+      <ul class="rows">
+        <li><span>가벼운 사용</span><span>8회 × 30초</span></li>
+        <li><span>직장인</span><span>22회 × 30초</span></li>
+        <li><span>대학생</span><span>34회 × 30초</span></li>
+        <li><span>개발자 (웹)</span><span>52회 × 30초</span></li>
+        <li class="key"><span>개발자 (CLI 에이전트)</span><span>40회 × 72초</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><div class="source"><b>주:</b> 하루 사용 횟수와 응답 1회 대기 시간은 팀 가정치이며 MVP 단계에서 실측할 예정임. 막대 높이는 값에 비례. <b>출처:</b> 팀 추정</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
+</section>
+
+<!-- ===================== 04 ChatGPT 광고와 비교 ===================== -->
+<section class="slide" data-id="vs">
+  <div class="top"><div class="kicker" data-k="차별점 / VS CHATGPT ADS"></div></div>
+  <div class="head">
+    <h2 data-hd="title">ChatGPT 광고는 유료 이용자에게 닿지 않고 수익도 나누지 않음</h2>
+    <p class="sub" data-hd="sub">ChatGPT 광고와 잠깐의 항목별 비교(2026년 12월 기준)</p>
+  </div>
+  <div class="stage" data-hd="body">
+    <ul class="cmp">
+      <li class="hd"><span>항목</span><span>CHATGPT 광고</span><span>잠깐</span></li>
+      <li><span>노출 대상</span><span>무료·Go 요금제, 성인</span><span>유료 포함, 동의한 모든 이용자</span></li>
+      <li><span>노출 시점</span><span>답변이 끝난 뒤 아래쪽</span><span>답을 생성하는 동안</span></li>
+      <li><span>지원 도구</span><span>ChatGPT 한 곳</span><span>ChatGPT·Claude·Gemini 웹, Claude Code</span></li>
+      <li class="key"><span>광고 수익</span><span>OpenAI가 가짐</span><span>사용자 60, 광고 자리 제공자 20, 운영 20</span></li>
+      <li><span>사용자 통제</span><span>유료 전환으로 끄기</span><span>최저 단가, 차단 주제, 빈도 직접 설정</span></li>
+      <li><span>맥락 판단</span><span>OpenAI 서버에서 판단</span><span>사용자 기기 안에서만 판단</span></li>
+      <li><span>분배 기록</span><span>비공개</span><span>솔라나 공개 장부</span></li>
+    </ul>
+    <div class="panel">
+      <div class="pq">광고비 중 사용자 몫</div>
+      <div class="big">60<small>%</small></div>
+      <p class="pn">ChatGPT 광고에서 사용자 몫은 0%임. 유료 AI 구독자는 ChatGPT 광고로는 닿지 않는 광고주에게 새 지면임</p>
+      <div class="rule"></div>
+      <ul class="rows">
+        <li><span>ChatGPT 광고 한국 출시</span><span>2026.08</span></li>
+        <li><span>ChatGPT 광고 제외 요금제</span><span>Plus·Pro·Business</span></li>
+        <li class="key"><span>잠깐 표면 (MVP)</span><span>웹 3곳 + CLI 1곳</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><div class="source"><b>출처:</b> OpenAI 「Testing ads in ChatGPT」(2026.08.11 갱신), OpenAI 도움말 「Ads in ChatGPT」, 잠깐 MVP 설계</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
+</section>
+
+<!-- ===================== 05 맥락 광고 처리 위치 ===================== -->
+<section class="slide" data-id="target">
+  <div class="top"><div class="kicker" data-k="맥락 광고 / ON-DEVICE TARGETING"></div></div>
+  <div class="head">
+    <h2 data-hd="title">주제 판단과 광고 선택은 모두 사용자 기기 안에서 끝남</h2>
+    <p class="sub" data-hd="sub">맥락 광고 4단계의 처리 위치와 서버로 나가는 항목(MVP 설계)</p>
+  </div>
+  <div class="stage" data-hd="body">
+    <!-- 분해 적층도: X = 700 + (x − y) × 0.866 × 32, Y = 305 + (x + y) × 0.5 × 32 − z × 32. 슬래브 8 × 5단위, 두께 0.35, 층 간격 2.8단위 -->
+    <svg id="sc-stack" viewBox="0 0 1440 540" style="left:0; width:90cqw; height:60cqh" aria-label="맥락 광고 4단계 분해 적층도"></svg>
+  </div>
+  <div class="foot"><div class="source"><b>주:</b> L1~L3은 크롬 확장과 Claude Code 훅 안에서 실행되고 L4만 네트워크를 씀. 모듈 크기는 개념 표시. <b>출처:</b> 잠깐 MVP 설계(SPEC.md), 공개 저장소 코드</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
+</section>
+
+<!-- ===================== 06 데이터 경계 ===================== -->
+<section class="slide" data-id="sec">
+  <div class="top"><div class="kicker" data-k="개인정보 / DATA BOUNDARY"></div></div>
+  <div class="head">
+    <h2 data-hd="title">블록체인에는 돈의 흐름만 올리고 사람과 대화는 올리지 않음</h2>
+    <p class="sub" data-hd="sub">데이터 4겹 경계와 경계별 보관 항목(MVP 설계 기준)</p>
+  </div>
+  <div class="stage" data-hd="body">
+    <div class="panel left">
+      <div class="pq">솔라나에 올리는 항목</div>
+      <div class="big">4<small>종</small></div>
+      <p class="pn">캠페인 예치, 정산 Merkle 루트, 분배 비율, 투표 결과만 공개 장부에 둠</p>
+      <div class="rule"></div>
+      <ul class="rows">
+        <li><span>프롬프트 원문</span><span>기기 메모리</span></li>
+        <li><span>주제 판단 결과</span><span>기기 메모리</span></li>
+        <li><span>익명 ID</span><span>해시만 장부에</span></li>
+        <li><span>1인 인증 결과</span><span>서버, 해시만</span></li>
+      </ul>
+    </div>
+    <!-- 동심 기단: X = 380 + (x − y) × 0.866 × 28, Y = 104 + (x + y) × 0.5 × 28 − z × 28. 단 k: 한 변 12 − 3k, 두께 0.9 -->
+    <svg id="sc-sec" viewBox="0 0 1056 540" style="right:0; width:66cqw; height:60cqh" aria-label="데이터 4겹 경계 동심 기단"></svg>
+  </div>
+  <div class="foot"><div class="source"><b>주:</b> 기단 크기는 개념 표시. Merkle 잎은 sha256(sha256(익명 ID), 정산 구간, 포인트). <b>출처:</b> 잠깐 MVP 설계</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
+</section>
+
+<!-- ===================== 07 포인트 분배 ===================== -->
+<section class="slide" data-id="point">
+  <div class="top"><div class="kicker" data-k="포인트 / POINT FLOW"></div></div>
+  <div class="head">
+    <h2 data-hd="title">CPM 1만 원 광고 1,000회 중 6,000원이 사용자 포인트로 감</h2>
+    <p class="sub" data-hd="sub">광고비 1만 원(노출 1,000회)의 분배 흐름(천 원, 1P = 1원)</p>
+  </div>
+  <div class="stage" data-hd="body">
+    <!-- 평면 워터폴: 막대 i의 x = 70 + step × i, step = 860 ÷ 막대 수. y = 460 − 값 × sc, sc = 370 ÷ 축 최댓값(누적 최고점을 10 단위로 올림, 지금 10) -->
+    <svg id="sc-roi" viewBox="0 0 944 540" style="left:0; width:59cqw; height:60cqh" aria-label="광고비 1만 원 분배 평면 워터폴"></svg>
+    <div class="panel">
+      <div class="pq">노출 1회당 사용자 적립</div>
+      <div class="big">6<small>P</small></div>
+      <p class="pn">5초 이상 보인 노출만 인정함. 국내 사용자는 포인트로 받고 코인은 지급하지 않음</p>
+      <div class="rule"></div>
+      <ul class="rows">
+        <li><span>노출 1회 광고비 (CPM 1만 원)</span><span>10원</span></li>
+        <li><span>클릭 1회 (CPC 400원)</span><span>240P</span></li>
+        <li><span>1인 하루 적립 상한</span><span>300P</span></li>
+        <li class="key"><span>교환 시작 (기프티콘, AI 구독료)</span><span>5,000P</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><div class="source"><b>주:</b> 검증·서버 비용 0.8천 원은 팀 추정. 해외 사용자는 같은 비율로 USDC 지급 예정. <b>출처:</b> 잠깐 정산 규칙(SPEC.md)</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
+</section>
+
+<!-- ===================== 08 거버넌스 ===================== -->
+<section class="slide" data-id="gov">
+  <div class="top"><div class="kicker" data-k="거버넌스 / GOVERNANCE"></div></div>
+  <div class="head">
+    <h2 data-hd="title">분배 비율은 세 그룹이 각각 과반으로 찬성해야만 바뀜</h2>
+    <p class="sub" data-hd="sub">광고비 분배 기본 비율과 규칙 변경 조건(%, 솔라나 Params 계정 기본값)</p>
+  </div>
+  <div class="stage" data-hd="body">
+    <!-- 분배 아이소 블록: X = 150 + (x − y) × 0.866 × 40, Y = 400 + (x + y) × 0.5 × 40 − z × 40. 블록 i: x = 3.4·i, 한 변 2.2, 높이 = 비율 ÷ 8 -->
+    <svg id="sc-gov" viewBox="0 0 944 540" style="left:0; width:59cqw; height:60cqh" aria-label="사용자, 광고 자리 제공자, 운영 분배 비율 아이소 블록"></svg>
+    <div class="panel" style="width:28cqw">
+      <ol class="phases" style="border-top:1.5px solid var(--ink)">
+        <li><div class="ph"><span class="pc">G1</span><span class="pt">분배 비율 변경</span><span class="pm">세 그룹 과반</span></div><div class="pd">사용자, 광고주, 광고 자리 제공자가 그룹별로 투표하고 세 그룹 모두 과반이어야 통과함</div></li>
+        <li><div class="ph"><span class="pc">G2</span><span class="pt">투표권</span><span class="pm">토큰 없음</span></div><div class="pd">검증된 시청, 집행 광고비, 제공 노출로만 쌓이고 사고팔 수 없음</div></li>
+        <li><div class="ph"><span class="pc">G3</span><span class="pt">주의력 가격</span><span class="pm">사용자 설정</span></div><div class="pd">사용자가 노출 1회 최저 단가, 차단 주제, 시간당 횟수를 직접 정함</div></li>
+        <li><div class="ph"><span class="pc">G4</span><span class="pt">사기 광고 신고</span><span class="pm">보증금 차감</span></div><div class="pd">무작위 검증 사용자 다수가 사기로 판정하면 광고주 보증금에서 신고자에게 지급함</div></li>
+      </ol>
+    </div>
+  </div>
+  <div class="foot"><div class="source"><b>주:</b> 블록 높이는 분배 비율에 비례. 코인 리딩방, 도박, 대출 광고는 기본 차단. <b>출처:</b> 잠깐 거버넌스 설계, Params 기본값 6,000 · 2,000 · 2,000 bps</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
+</section>
+
+<!-- ===================== 09 로드맵 ===================== -->
+<section class="slide" data-id="plan">
+  <div class="top"><div class="kicker" data-k="로드맵 / ROLLOUT STAIRS"></div></div>
+  <div class="head">
+    <h2 data-hd="title">2027년 6월까지 AI 도구 7곳에 광고 자리를 연결함</h2>
+    <p class="sub" data-hd="sub">단계별 기간과 누적 연결 도구 수(곳, 2026년 12월~2027년 6월)</p>
+  </div>
+  <div class="stage" data-hd="body">
+    <!-- 계단: X = 190 + (x − y) × 0.866 × 44, Y = 160 + (x + y) × 0.5 × 44 − z × 44. 1개월 = x 1단위(12월부터), 계단 높이 z = 누적 연결 도구 ÷ 전체(지금 7) × 6.4 -->
+    <svg id="sc-plan" viewBox="0 0 960 540" style="left:0; width:60cqw; height:60cqh" aria-label="3단계 연결 계획 아이소 계단과 월 눈금"></svg>
+    <div class="panel" style="width:27cqw">
+      <ol class="phases" id="phase-list" style="border-top:1.5px solid var(--ink)"></ol>
+      <div class="legend">
+        <span><svg viewBox="0 0 24 24" class="cube-w"></svg>진행 단계</span>
+        <span><svg viewBox="0 0 24 24" class="cube-c"></svg>연결 완료 단계</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><div class="source"><b>주:</b> 계단 높이는 누적 연결 도구 수. 일정은 팀 계획. <b>출처:</b> 잠깐 로드맵</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
+</section>
+
+<!-- ===================== 10 마무리 ===================== -->
+<section class="slide" data-id="close">
+  <div class="top"><div class="kicker" data-k="다음 단계 / NEXT STEPS"></div></div>
+  <div class="head close-head">
+    <h2 data-hd="title">2027년 1월 부산 기업 5곳과 광고 파일럿을 시작함</h2>
+    <p class="sub" data-hd="sub">요청 사항과 베타 공개까지의 일정(2026년 12월~2027년 1월)</p>
+  </div>
+  <div class="close-l" data-hd="body">
+    <div class="ask">
+      <div class="ak">요청 · 2026.12.15 데모데이</div>
+      <div class="av"><b>파일럿 광고주 5곳</b> 연결</div>
+      <ul class="rows" style="margin-top:1.2cqh">
+        <li><span>구성</span><span>부산 IT 기업 채용 3곳 + 부산시 청년 정책 2건</span></li>
+        <li><span>파일럿 조건</span><span>광고주당 100만 원, 노출 10만 회</span></li>
+        <li><span>지원 요청</span><span>부산 블록체인 허브 입주, 광고주 소개</span></li>
+        <li><span>측정 지표</span><span>클릭률, 지원 전환, 7일 유지율</span></li>
+      </ul>
+    </div>
+    <ol class="steps">
+      <li><span class="sd">2026.12.09</span><div><div class="st">예선 제출</div><div class="so">소개서, 공개 저장소, 3분 데모 영상, 피칭 영상</div></div></li>
+      <li><span class="sd">2026.12.15</span><div><div class="st">데모데이 실시간 시연</div><div class="so">BIFC TWO 22층. 크롬 확장과 Claude Code에서 광고, 적립, devnet 정산 시연</div></div></li>
+      <li><span class="sd">2027.01.04</span><div><div class="st">베타 공개</div><div class="so">크롬 웹스토어 등록, Claude Code 설치 명령 배포, 포인트 교환 시작</div></div></li>
+    </ol>
+    <div class="contact"><b>담당</b> 팀 잠깐 · github.com/OpenScoutAI/busan_blockchain</div>
+  </div>
+  <!-- 완성 장면: X = 352 + (x − y) × 0.866 × 32, Y = 200 + (x + y) × 0.5 × 32 − z × 32 -->
+  <svg class="close-scene" id="sc-close" data-fig viewBox="0 0 704 702" aria-label="베타 공개 후 표면 3종과 4개 층 정산 플랫폼"></svg>
+</section>
+
+</div>
+
+<script>
+/* ===== DATA ===== */
+var DATA = {
+  cover: {
+    legacy: [
+      { x: 0.6, y: 0.6, h: 2.2, k: 'n' }, { x: 3.4, y: 0.6, h: 3.4, k: 'n' }, { x: 6.2, y: 0.6, h: 1.6, k: 'n' },
+      { x: 0.6, y: 3.4, h: 1.4, k: 'n' }, { x: 3.4, y: 3.4, h: 2.6, k: 'n' }, { x: 6.2, y: 3.4, h: 2.0, k: 'n' },
+      { x: 0.6, y: 6.2, h: 1.8, k: 'n' }, { x: 3.4, y: 6.2, h: 1.2, k: 'n' }, { x: 6.2, y: 6.2, h: 2.4, k: 'n' } ],
+    stack: { x: 9.2, y: 9.2, a: 4.4, layers: 4, thick: 0.45, pitch: 1.05 },
+    el: ['정산', '솔라나']
+  },
+  load: { years: ['가벼운 사용', '직장인', '대학생', '개발자 웹', '개발자 CLI'], v: [4, 11, 17, 26, 48], limit: 30, key: 4 },
+  stack: {
+    from: '대화 전체', to: 4,
+    layers: [
+      { code: 'L1', name: '입력 감지', desc: '전송 순간 입력창·훅에서 읽고 바로 버림' },
+      { code: 'L2', name: '주제 분류', desc: '고정 주제 20개, 키워드 점수' },
+      { code: 'L3', name: '광고 선택', desc: '최저 단가·차단 주제 반영' },
+      { code: 'L4', name: '노출 보고', desc: '5초 이상 보인 노출만 서버로' } ],
+    right: [
+      { layer: 3, name: '서버로 가는 값 4개', desc: '캠페인 ID, 익명 ID, 시각, 중복 방지값' },
+      { layer: 2, name: '광고 목록 통째 수신', desc: '모든 사용자가 같은 목록을 받음' },
+      { layer: 1, name: '주제 20개 중 하나', desc: '프롬프트 원문은 저장하지 않음', key: true } ]
+  },
+  roi: { years: ['1회차'],
+    items: [
+      { l: '광고비 예치', y: [10.0] },
+      { l: '사용자 포인트', y: [-6.0] },
+      { l: '광고 자리 제공자', y: [-2.0] },
+      { l: '검증 서버비', y: [-0.8] } ],
+    net: '운영 순수익' },
+  gov: [ { n: '사용자', v: 60, k: 'c' }, { n: '광고 자리 제공자', v: 20, k: 'n' }, { n: '운영', v: 20, k: 'n' } ],
+  phases: [
+    { code: 'P1', title: 'MVP', m: [1, 1], when: '2026.12', moved: 4, desc: '크롬 확장(ChatGPT·Claude·Gemini 웹)과 Claude Code 상태 표시줄, devnet 정산' },
+    { code: 'P2', title: '베타', m: [2, 4], when: '2027.01~03', moved: 1, desc: 'Codex CLI 연결, 부산 광고주 5곳 파일럿, 포인트 교환 시작' },
+    { code: 'P3', title: '확장', m: [5, 7], when: '2027.04~06', moved: 2, desc: 'Gemini CLI와 VS Code 계열 편집기 연결, 메인넷 정산, 해외 USDC 지급' } ],
+  months: ['12월', '1월', '2월', '3월', '4월', '5월', '6월'],
+  sec: [
+    { code: 'B1', name: '솔라나 공개 장부', desc: '캠페인 예치, 정산 루트, 분배 비율, 투표' },
+    { code: 'B2', name: '검증 서버', desc: '익명 ID, 노출 횟수, 1인 인증 해시' },
+    { code: 'B3', name: '기기 저장소', desc: '포인트, 설정, 최근 본 광고' },
+    { code: 'B4', name: '기기 메모리', desc: '프롬프트 원문과 주제 판단, 즉시 폐기' } ]
+};
+
+(function () {
+  var NS = 'http://www.w3.org/2000/svg', C = Math.cos(Math.PI / 6);
+  function el(p, tag, a, txt) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; p.appendChild(e); return e; }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(ox, oy, u) { return function (x, y, z) { return [ox + (x - y) * C * u, oy + (x + y) * 0.5 * u - (z || 0) * u]; }; }
+  function pts(P, arr) { return arr.map(function (q) { var s = P(q[0], q[1], q[2]); return s[0].toFixed(1) + ',' + s[1].toFixed(1); }).join(' '); }
+  function block(g, P, x, y, z, a, b, h, k) {
+    var gg = el(g, 'g', { 'class': 'k-' + k });
+    el(gg, 'polygon', { 'class': 'f-l', points: pts(P, [[x, y + b, z], [x + a, y + b, z], [x + a, y + b, z + h], [x, y + b, z + h]]) });
+    el(gg, 'polygon', { 'class': 'f-r', points: pts(P, [[x + a, y, z], [x + a, y + b, z], [x + a, y + b, z + h], [x + a, y, z + h]]) });
+    var top = [[x, y, z + h], [x + a, y, z + h], [x + a, y + b, z + h], [x, y + b, z + h]];
+    el(gg, 'polygon', { 'class': 'f-t', points: pts(P, top) });
+    if (k === 'h') el(gg, 'polygon', { 'class': 'f-x', points: pts(P, top) });
+    return gg;
+  }
+  function lattice(g, P, x0, y0, x1, y1, st) {
+    var d = '';
+    for (var x = x0; x <= x1 + 1e-6; x += st) { var a = P(x, y0, 0), b = P(x, y1, 0); d += 'M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + 'L' + b[0].toFixed(1) + ' ' + b[1].toFixed(1); }
+    for (var y = y0; y <= y1 + 1e-6; y += st) { var c = P(x0, y, 0), e = P(x1, y, 0); d += 'M' + c[0].toFixed(1) + ' ' + c[1].toFixed(1) + 'L' + e[0].toFixed(1) + ' ' + e[1].toFixed(1); }
+    el(g, 'path', { 'class': 'lat', d: d });
+  }
+  function text(g, x, y, s, cls, anchor) { return el(g, 'text', { x: x.toFixed(1), y: y.toFixed(1), 'class': cls || 'lb', 'text-anchor': anchor || 'start' }, s); }
+  function tw(str, latin, han) { var w = 0; for (var i = 0; i < str.length; i++) w += /[\u3131-\uD79D]/.test(str[i]) ? han : latin; return w; }
+  function elTag(g, sx, sy, kv, len, dir) {
+    dir = dir || 1; len = len || 56;
+    var key = kv[0] ? kv[0] + ' ' : '', val = kv[1];
+    var ex = sx + dir * len;
+    el(g, 'path', { 'class': 'el-line', d: 'M' + sx + ' ' + sy + 'H' + ex });
+    var w = 24 + tw(key, 9.5, 16) + tw(val, 11, 18.5);
+    el(g, 'path', { 'class': 'el-datum', d: 'M' + (ex - dir * 8) + ' ' + sy + 'H' + (ex + dir * w) });
+    el(g, 'polygon', { 'class': 'el-tri', points: (ex - 7) + ',' + (sy - 12) + ' ' + (ex + 7) + ',' + (sy - 12) + ' ' + ex + ',' + sy });
+    var tx = dir > 0 ? ex + 12 : ex - 12, an = dir > 0 ? 'start' : 'end';
+    var t = el(g, 'text', { x: tx, y: sy - 8, 'text-anchor': an });
+    if (key) el(t, 'tspan', { 'class': 'el-k' }, key);
+    el(t, 'tspan', { 'class': 'el-v' }, val);
+  }
+  function leader(g, x1, y1, x2, y2) { el(g, 'path', { 'class': 'ldr', d: 'M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'L' + x2.toFixed(1) + ' ' + y2.toFixed(1) }); el(g, 'circle', { 'class': 'ldr-dot', cx: x1.toFixed(1), cy: y1.toFixed(1), r: 3 }); }
+  function figNo(svg) { return 'FIG. ' + pad([].indexOf.call(document.querySelectorAll('[data-fig]'), svg) + 1); }
+  function miniCube(svg, k) { var P = iso(12, 7, 6.4); block(svg, P, 0, 0, 0, 1.4, 1.4, 1.4, k); }
+
+  var slides = [].slice.call(document.querySelectorAll('.slide')), T = slides.length;
+  slides.forEach(function (s) { var k = s.querySelector('.kicker[data-k]'); if (k) k.textContent = k.getAttribute('data-k'); });
+  [].forEach.call(document.querySelectorAll('[data-ref]'), function (e) {
+    var nums = e.getAttribute('data-ref').split(',').map(function (id) { for (var i = 0; i < T; i++) if (slides[i].getAttribute('data-id') === id.trim()) return i + 1; return 0; }).filter(Boolean);
+    if (nums.length) e.textContent = 'p.' + pad(nums[0]) + (nums.length > 1 ? '~' + pad(nums[nums.length - 1]) : '');
+  });
+  ['n', 'h', 'w', 'c'].forEach(function (k) { [].forEach.call(document.querySelectorAll('svg.cube-' + k), function (s) { miniCube(s, k); }); });
+
+  /* ----- 01 표지 ----- */
+  (function () {
+    var svg = document.getElementById('sc-cover'), D = DATA.cover, P = iso(448, 280, 36), S = D.stack;
+    var g = el(svg, 'g', {});
+    el(g, 'polygon', { 'class': 'floor', points: pts(P, [[0, 0, 0], [14, 0, 0], [14, 14, 0], [0, 14, 0]]) });
+    lattice(g, P, 0, 0, 14, 14, 1);
+    var ry = S.y + S.a * 0.5;
+    D.legacy.forEach(function (b) {
+      var cx = b.x + 1, cy = b.y + 1, d = 'M' + P(cx, cy, 0).join(' ') + 'L' + P(cx, ry, 0).join(' ') + 'L' + P(S.x, ry, 0).join(' ');
+      el(g, 'path', { 'class': 'route' + (b.k === 'n' ? ' api' : ''), d: d });
+    });
+    D.legacy.slice().sort(function (a, b) { return (a.x + a.y) - (b.x + b.y); }).forEach(function (b) { block(g, P, b.x, b.y, 0, 2, 2, b.h, b.k); });
+    for (var i = 0; i < S.layers; i++) block(g, P, S.x, S.y, i * S.pitch, S.a, S.a, S.thick, i === S.layers - 1 ? 'c' : 'w');
+    var tp = P(S.x + S.a, S.y, (S.layers - 1) * S.pitch + S.thick);
+    elTag(g, tp[0], tp[1], D.el, 44, 1);
+    text(g, 40, 840, figNo(svg), 'lb-m');
+    text(g, 120, 840, 'AI 도구 9곳의 대기 시간이 정산 플랫폼 하나로 모임 (개념 표시)', 'lb-s');
+  })();
+
+  /* ----- 03 대기 시간 아이소 막대 ----- */
+  (function () {
+    var svg = document.getElementById('sc-load'), D = DATA.load, u = 40, P = iso(130, 470, u), g = el(svg, 'g', {}), w = 1.5, n = D.v.length;
+    var k = 9.2 / (n - 1); D.per = Math.max.apply(null, D.v.concat([D.limit])) / 8.23;
+    function band(z, w0, w1) { var t0 = -1.3, t1 = (n - 1) * k + 1.3; return [[t0 + w0, -t0 + w0, z], [t1 + w0, -t1 + w0, z], [t1 + w1, -t1 + w1, z], [t0 + w1, -t0 + w1, z]]; }
+    var gl = band(0, w, w); el(g, 'path', { 'class': 'tick', d: 'M' + P(gl[0][0], gl[0][1], 0).join(' ') + 'L' + P(gl[1][0], gl[1][1], 0).join(' ') });
+    var lz = D.limit / D.per, tops = [];
+    D.v.forEach(function (v, i) {
+      var h = v / D.per, x = i * k, y = -i * k;
+      if (i === D.key) el(g, 'polygon', { 'class': 'plane', points: pts(P, band(lz, 0, w)) });
+      block(g, P, x, y, 0, w, w, h, i === D.key ? 'c' : 'n');
+      tops.push(P(x + w / 2, y + w / 2, h));
+      var f = P(x + w, y + w, 0);
+      text(g, f[0], f[1] + 30, D.years[i], 'lb-m', 'middle');
+    });
+    D.v.forEach(function (v, i) { var t = tops[i]; if (i !== D.key) text(g, t[0], t[1] - 34, v + '분', 'lb-v halo', 'middle'); });
+    var lp = P(-1.3, 1.3, lz);
+    text(g, lp[0] - 4, lp[1] - 28, '하루 30분 선', 'lb', 'start');
+    text(g, lp[0] - 4, lp[1] - 8, '업무 8시간의 6%', 'lb-s', 'start');
+    var kt = P(D.key * k + w, -D.key * k, D.v[D.key] / D.per);
+    elTag(g, kt[0], kt[1], [D.years[D.key], D.v[D.key] + '분'], 34, 1);
+    text(g, 10, 24, '단위: 하루 분', 'lb-s');
+  })();
+
+  /* ----- 05 분해 적층도 ----- */
+  (function () {
+    var svg = document.getElementById('sc-stack'), D = DATA.stack, P = iso(700, 305, 32), g = el(svg, 'g', {}), pitch = 2.8, th = 0.35, A = 8, B = 5;
+    var mods = [
+      [[0.8, 3.2, 6.4, 1.2, 0.45, 'w']],
+      [[0.6, 3.4, 4.6, 1.0, 0.5, 'n'], [5.8, 2.9, 1.7, 1.7, 1.3, 'c']],
+      [[6.0, 3.1, 1.5, 1.5, 1.0, 'n'], [0.6, 3.1, 1.5, 1.5, 1.0, 'n'], [2.4, 3.1, 1.5, 1.5, 1.0, 'n'], [4.2, 3.1, 1.5, 1.5, 1.0, 'n']],
+      [[1.0, 1.2, 1.6, 1.6, 0.9, 'w'], [3.4, 1.2, 1.6, 1.6, 0.9, 'w'], [5.8, 1.2, 1.6, 1.6, 0.9, 'w']] ];
+    for (var i = 0; i < 4; i++) {
+      var z = i * pitch;
+      if (i > 0) {
+        [[0, B], [A, 0], [A, B]].forEach(function (c) { var a = P(c[0], c[1], z - pitch + th), b = P(c[0], c[1], z); el(g, 'path', { 'class': 'route', d: 'M' + a.join(' ') + 'L' + b.join(' ') }); });
+      }
+      block(g, P, 0, 0, z, A, B, th, 'w');
+      mods[i].forEach(function (m) { block(g, P, m[0], m[1], z + th, m[2], m[3], m[4], m[5]); });
+    }
+    var lx = 400;
+    D.layers.forEach(function (L, i) {
+      var p = P(0, B, i * pitch + th / 2);
+      leader(g, p[0], p[1], lx + 12, p[1]);
+      text(g, lx, p[1] - 6, L.code + '  ' + L.name, 'lb-l', 'end');
+      text(g, lx, p[1] + 19, L.desc, 'lb-ls', 'end');
+    });
+    var rx = 1010;
+    D.right.forEach(function (R) {
+      var m = mods[R.layer][R.key ? 1 : 0], z = R.layer * pitch + th + m[4];
+      var p = P(m[0] + m[2], m[1] + (R.key ? 0 : m[3] / 2), R.key ? z : z - m[4] / 2);
+      if (R.key) { elTag(g, p[0], p[1], ['주제', '20개 중 1'], 40, 1); p = P(m[0] + m[2], m[1] + m[3], z - m[4] / 2); }
+      var ly = R.key ? p[1] + 30 : p[1];
+      leader(g, p[0], p[1], rx - 12, ly);
+      text(g, rx, ly - 6, R.name, 'lb-l');
+      text(g, rx, ly + 19, R.desc, 'lb-ls');
+    });
+    text(g, 0, 16, '서버로 나가는 정보, 일반 맥락 광고 → 잠깐', 'lb-s');
+    var co = el(g, 'text', { x: 0, y: 66, 'class': 'co-big' });
+    el(co, 'tspan', {}, D.from + ' → ');
+    el(co, 'tspan', { 'class': 'k' }, D.to);
+    el(co, 'tspan', { 'class': 'lb', dx: 8, style: 'letter-spacing:0' }, '개 값');
+  })();
+
+  /* ----- 07 평면 워터폴 ----- */
+  (function () {
+    var svg = document.getElementById('sc-roi'), D = DATA.roi, g = el(svg, 'g', {});
+    function r1(v) { return Math.round(v * 10) / 10; }
+    D.items.forEach(function (it) { it.v = r1(it.y.reduce(function (s, x) { return s + x; }, 0)); });
+    var run = 0, peak = 0, bars = [];
+    D.items.forEach(function (it) {
+      var a = run, b2 = run + it.v;
+      bars.push({ l: it.l, v: it.v, lo: Math.min(a, b2), hi: Math.max(a, b2), end: b2 });
+      run = b2; peak = Math.max(peak, run);
+    });
+    bars.push({ l: D.net, v: r1(run), lo: 0, hi: run, end: run, tot: 'net' });
+    var X0 = 70, X1 = 930, Y0 = 460, Y1 = 90, n = bars.length, step = (X1 - X0) / n, bw = step * 0.56;
+    var top = Math.ceil(peak / 10) * 10, sc = (Y0 - Y1) / top;
+    function Y(v) { return Y0 - v * sc; }
+    for (var t = 0; t <= top; t += 2) {
+      el(g, 'path', { 'class': 'lat', d: 'M' + X0 + ' ' + Y(t).toFixed(1) + 'H' + X1 });
+      text(g, X0 - 12, Y(t) + 6, String(t), 'lb-m', 'end');
+    }
+    el(g, 'path', { 'class': 'tick', d: 'M' + X0 + ' ' + Y0 + 'H' + X1, style: 'stroke-width:1.4' });
+    bars.forEach(function (b, i) {
+      var x = X0 + step * i + (step - bw) / 2, cx = x + bw / 2;
+      var isUser = i === 1;
+      var fill = isUser ? 'var(--c-left)' : b.tot === 'net' ? 'var(--n-top)' : (b.v >= 0 ? 'var(--n-left)' : 'var(--w-top)');
+      el(g, 'rect', { x: x.toFixed(1), y: Y(b.hi).toFixed(1), width: bw.toFixed(1), height: ((b.hi - b.lo) * sc).toFixed(1), fill: fill, stroke: isUser ? 'var(--c-right)' : '#8F9AAC', 'stroke-width': 1 });
+      if (i < n - 1) el(g, 'path', { 'class': 'route', d: 'M' + (x + bw) + ' ' + Y(b.end).toFixed(1) + 'H' + (x + step) });
+      if (b.tot) text(g, cx, Y(b.hi) - 12, b.v.toFixed(1), 'lb-num halo', 'middle');
+      else text(g, cx, b.v >= 0 ? Y(b.hi) - 12 : Y(b.lo) + 26, (b.v > 0 ? '+' : '−') + Math.abs(b.v).toFixed(1), 'lb-num halo', 'middle');
+      var ws = b.l.split(' ');
+      text(g, cx, Y0 + 28, ws.length > 1 ? ws.slice(0, -1).join(' ') : b.l, b.tot ? 'lb' : 'lb-s', 'middle');
+      if (ws.length > 1) text(g, cx, Y0 + 50, ws[ws.length - 1], b.tot ? 'lb' : 'lb-s', 'middle');
+    });
+    text(g, 0, 24, '단위: 천 원, 광고비 1만 원 = 노출 1,000회', 'lb-s');
+  })();
+
+  /* ----- 08 분배 아이소 블록 ----- */
+  (function () {
+    var svg = document.getElementById('sc-gov'), D = DATA.gov, P = iso(170, 440, 40), g = el(svg, 'g', {}), a = 2.0, k = 3.4, tag = null;
+    var g0 = P(-1, 1 + a, 0), g1 = P((D.length - 1) * k + a + 1, -(D.length - 1) * k + a - 1 + 2, 0);
+    el(g, 'path', { 'class': 'tick', d: 'M' + P(-1.2, 1.2 + a, 0).join(' ') + 'L' + P((D.length - 1) * k + 1.2 + a, -(D.length - 1) * k - 1.2 + a, 0).join(' ') });
+    D.forEach(function (b, i) {
+      var x = i * k, y = -i * k, h = b.v / 8;
+      block(g, P, x, y, 0, a, a, h, b.k);
+      var tp = P(x + a / 2, y + a / 2, h);
+      if (b.k === 'c') tag = P(x + a, y, h);
+      else text(g, tp[0], tp[1] - 30, b.v + '%', 'lb-v halo', 'middle');
+      var f = P(x + a, y + a, 0);
+      text(g, f[0], f[1] + 30, b.n, 'lb', 'middle');
+    });
+    if (tag) elTag(g, tag[0], tag[1], ['사용자 몫', '60%'], 34, 1);
+    text(g, 10, 24, '단위: 광고비 대비 %, 기본값', 'lb-s');
+  })();
+
+  /* ----- 09 연결 계단 ----- */
+  (function () {
+    var svg = document.getElementById('sc-plan'), D = DATA.phases, u = 44, P = iso(190, 160, u), g = el(svg, 'g', {}), H = 6.4, Y = 2.6, M = D[D.length - 1].m[1];
+    el(g, 'polygon', { 'class': 'floor', points: pts(P, [[-0.5, -0.5, 0], [M + 0.5, -0.5, 0], [M + 0.5, Y + 1.6, 0], [-0.5, Y + 1.6, 0]]) });
+    lattice(g, P, -0.5, -0.5, M + 0.5, Y + 1.6, 1);
+    var r0 = P(0, Y + 0.5, 0), r1 = P(M, Y + 0.5, 0);
+    el(g, 'path', { 'class': 'tick', d: 'M' + r0.join(' ') + 'L' + r1.join(' ') });
+    for (var m = 0; m <= M; m++) {
+      var a = P(m, Y + 0.5, 0), b = P(m, Y + 0.8, 0); el(g, 'path', { 'class': 'tick', d: 'M' + a.join(' ') + 'L' + b.join(' ') });
+      if (m < M) { var c = P(m + 0.5, Y + 1.25, 0); text(g, c[0], c[1] + 6, DATA.months[m], 'lb-m', 'middle'); }
+    }
+    var cum = 0, tops = [], TOT = D.reduce(function (s, ph) { return s + ph.moved; }, 0);
+    D.forEach(function (ph, i) {
+      cum += ph.moved;
+      var h = cum / TOT * H, x0 = ph.m[0] - 1, a = ph.m[1] - ph.m[0] + 1;
+      block(g, P, x0, 0, 0, a, Y, h, i === D.length - 1 ? 'c' : 'w');
+      tops.push({ cum: cum, ph: ph, h: h, x0: x0, a: a });
+    });
+    tops.forEach(function (t, i) {
+      var p = P(t.x0 + t.a / 2, Y, t.h - 0.7), last = i === tops.length - 1;
+      var tx = text(g, p[0], p[1] + 6, t.ph.code + '  ' + t.cum + '/' + TOT, 'lb-num' + (last ? '' : ' halo-w'), 'middle');
+      if (last) tx.setAttribute('style', 'fill:#fff');
+    });
+    var last = tops[tops.length - 1], lp = P(last.x0 + last.a, 0, last.h);
+    elTag(g, lp[0], lp[1], ['연결 도구', TOT + '곳'], 30, 1);
+    var list = document.getElementById('phase-list');
+    D.forEach(function (ph) {
+      var li = document.createElement('li');
+      li.innerHTML = '<div class="ph"><span class="pc">' + ph.code + '</span><span class="pt">' + ph.title + '</span><span class="pm">' + ph.when + ' · 도구 ' + ph.moved + '곳</span></div><div class="pd">' + ph.desc + '</div>';
+      list.appendChild(li);
+    });
+  })();
+
+  /* ----- 06 동심 기단 ----- */
+  (function () {
+    var svg = document.getElementById('sc-sec'), D = DATA.sec, u = 28, P = iso(380, 104, u), g = el(svg, 'g', {}), th = 0.9;
+    el(g, 'polygon', { 'class': 'floor', points: pts(P, [[-1, -1, 0], [13, -1, 0], [13, 13, 0], [-1, 13, 0]]) });
+    lattice(g, P, -1, -1, 13, 13, 1);
+    var rx = 780;
+    D.forEach(function (b, i) {
+      var s = 12 - 3 * i, o = 1.5 * i, z = i * th, last = i === D.length - 1, h = last ? 2.2 : th;
+      block(g, P, o, o, z, s, s, h, last ? 'c' : (i % 2 ? 'n' : 'w'));
+    });
+    D.forEach(function (b, i) {
+      var s = 12 - 3 * i, o = 1.5 * i, z = i * th, last = i === D.length - 1, h = last ? 2.2 : th;
+      var p = P(o + s, o + (last ? 0 : 0.6), z + h * (last ? 1 : 0.5));
+      var ly = 120 + (D.length - 1 - i) * 98;
+      if (last) { elTag(g, p[0], p[1], ['기기 밖', '0자'], 30, 1); p = P(o + s, o + s * 0.5, z + h * 0.5); }
+      el(g, 'path', { 'class': 'ldr', d: 'M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + 'L' + (rx - 30) + ' ' + ly + 'H' + (rx - 10) });
+      el(g, 'circle', { 'class': 'ldr-dot', cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: 3 });
+      text(g, rx, ly - 4, b.code + '  ' + b.name, 'lb');
+      text(g, rx, ly + 20, b.desc, 'lb-s');
+    });
+  })();
+
+  /* ----- 10 완성 장면 ----- */
+  (function () {
+    var svg = document.getElementById('sc-close'), P = iso(352, 200, 32), g = el(svg, 'g', {});
+    el(g, 'polygon', { 'class': 'floor', points: pts(P, [[0, 0, 0], [12, 0, 0], [12, 12, 0], [0, 12, 0]]) });
+    lattice(g, P, 0, 0, 12, 12, 1);
+    var kept = [[0.8, 0.8, 2.6], [0.8, 7.2, 1.8], [7.2, 0.8, 1.8]], S = 5.4, A = 4.6;
+    el(g, 'path', { 'class': 'route api', d: 'M' + P(1.8, 1.8, 0).join(' ') + 'L' + P(S, S, 0).join(' ') });
+    el(g, 'path', { 'class': 'route api', d: 'M' + P(1.8, 8.2, 0).join(' ') + 'L' + P(S, 8.2, 0).join(' ') });
+    el(g, 'path', { 'class': 'route api', d: 'M' + P(8.2, 1.8, 0).join(' ') + 'L' + P(8.2, S, 0).join(' ') });
+    kept.forEach(function (b) { block(g, P, b[0], b[1], 0, 2, 2, b[2], 'n'); });
+    for (var i = 0; i < 4; i++) block(g, P, S, S, i * 1.15, A, A, 0.85, i === 3 ? 'c' : 'w');
+    var tp = P(S + A, S, 3 * 1.15 + 0.85);
+    elTag(g, tp[0], tp[1], ['베타 공개', '2027.01'], 34, 1);
+    text(g, 30, 680, figNo(svg), 'lb-m');
+    text(g, 110, 680, '베타 공개 후: 웹, 터미널, 편집기 표면이 정산 플랫폼 하나에 연결됨', 'lb-s');
+  })();
+
+  /* ----- 내비게이션 ----- */
+  var cur = 0;
+  window.showSlide = function (i) {
+    i = Math.max(0, Math.min(T - 1, i));
+    slides[cur].classList.remove('active'); slides[i].classList.add('active'); cur = i;
+  };
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); showSlide(cur + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); showSlide(cur - 1); }
+    else if (e.key === 'Home') { showSlide(0); }
+    else if (e.key === 'End') { showSlide(T - 1); }
+  });
+  document.querySelector('.sl-frame').addEventListener('click', function (e) {
+    if (e.target.closest('.sl-fs, a, button, input, select, textarea, [data-interactive]')) return;
+    var r = this.getBoundingClientRect();
+    showSlide(e.clientX - r.left > r.width / 2 ? cur + 1 : cur - 1);
+  });
+})();
+</script>
+
+</body>
+</html>

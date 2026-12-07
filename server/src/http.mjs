@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs';
 import { balanceOf, planEpoch, publicEpoch, recordImpression } from './ledger.mjs';
 import { createStore } from './store.mjs';
 import { dashboardModel, renderDashboard } from './dashboard.mjs';
-import { recordSettlement } from '../../solana/settle.mjs';
+import { settleRecorded } from '../../solana/settle.mjs';
+import { defaultChain } from './chain.mjs';
+import { latestProofFor } from './proof.mjs';
 
 function loadJson(file) {
   return JSON.parse(readFileSync(file, 'utf8'));
@@ -120,7 +122,8 @@ async function settle(state, body, settleFn, commit) {
 export function createApp(opts) {
   const store = opts.store || createStore(opts.dataFile);
   const names = categoryNames(opts.taxonomyFile);
-  const settleFn = opts.settle || recordSettlement;
+  const settleFn = opts.settle || settleRecorded;
+  const chain = opts.chain || defaultChain();
 
   async function handle(req, res) {
     if (req.method === 'OPTIONS') {
@@ -144,8 +147,35 @@ export function createApp(opts) {
       }
       if (req.method === 'GET' && url.pathname === '/dashboard') {
         const ads = loadJson(opts.adsFile);
-        const html = renderDashboard(dashboardModel(store.snapshot(), ads, names));
+        const model = dashboardModel(store.snapshot(), ads, names);
+        let chainState = null;
+        let chainError = '';
+        try {
+          chainState = await chain.read();
+        } catch (err) {
+          chainError = err.message || '체인을 읽지 못했습니다';
+        }
+        const html = renderDashboard({ ...model, chain: chainState, chainError });
         return send(res, 200, html, 'html');
+      }
+      if (req.method === 'GET' && url.pathname === '/chain') {
+        try {
+          return send(res, 200, await chain.read());
+        } catch (err) {
+          const status = err.status || 503;
+          return send(res, status, { ok: false, error: err.message || '체인을 읽지 못했습니다' });
+        }
+      }
+      const proofPath = url.pathname.match(/^\/proof\/([^/]+)$/);
+      if (req.method === 'GET' && proofPath) {
+        const anonId = decodeURIComponent(proofPath[1]);
+        const found = latestProofFor(store.snapshot(), anonId);
+        if (found.error) return send(res, found.status, { ok: false, error: found.error });
+        return send(res, 200, {
+          ...found.body,
+          programId: chain.config.programId,
+          rpc: chain.config.rpc,
+        });
       }
       if (req.method === 'POST' && url.pathname === '/impressions') {
         const raw = await readBody(req);
@@ -161,6 +191,42 @@ export function createApp(opts) {
         if (url.searchParams.get('dryRun') === '1') raw.dryRun = true;
         const result = await store.exclusive((state, commit) => settle(state, raw, settleFn, commit));
         return send(res, result.status, result.body);
+      }
+      if (req.method === 'POST' && url.pathname === '/claim-tx') {
+        const raw = await readBody(req);
+        const anonId = typeof raw.anonId === 'string' ? raw.anonId.trim() : '';
+        const wallet = typeof raw.wallet === 'string' ? raw.wallet.trim() : '';
+        if (!anonId || !wallet) return send(res, 400, { ok: false, error: 'anonId 와 wallet 이 필요합니다' });
+        const found = latestProofFor(store.snapshot(), anonId);
+        if (found.error) return send(res, found.status, { ok: false, error: found.error });
+        let latest;
+        try {
+          latest = await chain.blockhash();
+        } catch (err) {
+          return send(res, 503, { ok: false, error: `최근 블록 해시를 읽지 못했습니다. ${err.message}` });
+        }
+        try {
+          const built = chain.buildClaimTx({
+            wallet,
+            epoch: found.body.epoch,
+            anonHash: found.body.anonHash,
+            amount: found.body.amount,
+            proof: found.body.proof,
+            recentBlockhash: latest.blockhash,
+          });
+          return send(res, 200, {
+            ok: true,
+            ...built,
+            lastValidBlockHeight: latest.lastValidBlockHeight,
+            epoch: found.body.epoch,
+            amount: found.body.amount,
+            anonHash: found.body.anonHash,
+            programId: chain.config.programId,
+            rpc: chain.config.rpc,
+          });
+        } catch (err) {
+          return send(res, 400, { ok: false, error: err.message || '청구 거래를 만들지 못했습니다' });
+        }
       }
       return send(res, 404, { ok: false, error: '없는 경로' });
     } catch (err) {

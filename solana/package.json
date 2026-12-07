@@ -5,7 +5,11 @@
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "e2e": "node scripts/localnet-e2e.mjs",
-    "devnet": "node scripts/devnet-all.mjs"
+    "devnet": "node scripts/devnet-all.mjs",
+    "localnet": "node scripts/localnet-up.mjs",
+    "localnet:down": "node scripts/localnet-down.mjs",
+    "gov": "node scripts/gov-demo.mjs",
+    "flow": "node scripts/localnet-flow.mjs"
   },
   "dependencies": {
     "@solana/web3.js": "^1.98.4"

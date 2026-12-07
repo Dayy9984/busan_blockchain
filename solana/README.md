@@ -1,6 +1,6 @@
 # 잠깐 솔라나
 
-체인에 올리는 것은 구간 번호, 머클 루트, 사용자·제공자·운영 합계뿐이다. 프롬프트, 카테고리, `anonId` 원문은 올리지 않는다. 잎은 `sha256(sha256(anonId) || epoch || points)`이고, 포인트 청구는 증명 확인만 한다. 보상 토큰은 움직이지 않는다.
+체인에 올리는 것은 구간 번호, 머클 루트, 세 몫 합계, 청구 기록(epoch, anon_hash, amount, 청구자 공개키)이다. 프롬프트, 카테고리, `anonId` 원문은 올리지 않는다. 잎은 `sha256(sha256(anonId) || epoch 빅엔디언 || points 빅엔디언)`이다. `claim`은 사용자 지갑이 서명하고 수수료를 낸다. 같은 `(epoch, anon_hash)`는 PDA가 이미 있어 거절된다. 보상 토큰은 움직이지 않는다. 계정·거버넌스 세부는 `docs/TECH.md`.
 
 프로그램 아이디 `SiWizdaPYwPQo1Z4EcocScrsJAD7mTSCSLSpSvcFqxA`. `target/deploy/jamkkan-keypair.json`의 공개키와 `declare_id!`, `Anchor.toml`이 같다. 클러스터는 devnet과 로컬 검증기만 쓴다. 메인넷은 거부한다.
 
@@ -27,22 +27,34 @@ cargo-build-sbf --manifest-path programs/jamkkan/Cargo.toml
 | `init_founder` | 그룹(0 사용자, 1 제공자, 2 운영)마다 창립 멤버 한 명 |
 | `create_campaign` | 광고비+보증금을 캠페인 계정에 예치 |
 | `post_epoch` | 머클 루트와 세 몫 합계 기록. 정산 키만 호출 |
-| `claim` | 증명 확인 후 포인트 장부만 확정 |
+| `claim` | 사용자 지갑이 증명을 내면 ClaimRecord에 청구자 공개키를 남긴다. 재청구는 거절 |
 | `propose` / `vote` / `execute` | 세 그룹 각각 찬성×2 > 인원일 때만 `Params` 변경 |
 
 호출은 `@solana/web3.js`로 직접 인코딩한다. 판별자는 `sha256("global:<이름>")`의 앞 8바이트다.
 
-## 로컬 검증
+## 우리 테스트넷
 
-`127.0.0.1:8899`가 비어 있어야 한다. 검증기를 띄우고, 프로그램을 배포하고, 위 명령을 순서대로 호출한 뒤 검증기를 끈다. 결과는 `E2E_RESULT.md`에 서명과 함께 남는다.
+RPC `127.0.0.1:18899`, faucet `19900`. 8899는 다른 프로세스가 쓰므로 이 데모는 건드리지 않는다. 원장 `/tmp/jamkkan-ledger`. 건강하면 재사용하고, 아니면 `--reset`으로 띄운 뒤 배포, `initialize`, `init_founder` 세 번, 데모 캠페인, 정산 키 에어드롭을 한다. 주소는 `solana/.localnet.json`.
 
 ```bash
 cd solana
 node --test test/*.test.mjs
-node scripts/localnet-e2e.mjs
+node scripts/localnet-up.mjs
+node scripts/localnet-flow.mjs
+node scripts/gov-demo.mjs
+node scripts/localnet-down.mjs
 ```
 
-`8899`가 이미 쓰이면 `JAMKKAN_RPC_PORT=18899 node scripts/localnet-e2e.mjs`처럼 빈 포트로 바꾼다. 호스트 기본값은 `127.0.0.1`이다.
+`localnet-flow.mjs`는 준비 스크립트를 먼저 호출한다. 노출 3건, `post_epoch`, 증명, 사용자 키 서명 청구, 재청구 거부, ClaimRecord 확인까지 하고 서명을 `LOCALNET_FLOW.md`에 남긴다. `gov-demo.mjs`는 세 그룹 멤버를 등록하고, 한 그룹 반대면 실행이 실패하는 것과 세 그룹 과반 후 5500/2500/2000이 되는 것을 출력한다.
+
+`scripts/localnet-e2e.mjs`는 별도 경로다. 기본 RPC는 8899이고 같은 원장 디렉터리를 쓰므로 위 검증기가 떠 있는 동안 실행하지 않는다. 포트를 바꾸려면 `JAMKKAN_RPC_PORT`.
+
+## 확인
+
+```bash
+cd solana && npm test
+cd ../server && npm test
+```
 
 ## devnet
 
@@ -74,4 +86,4 @@ node verify.mjs <서명>
 jamkkan:v1:epoch=<구간>:root=<hex>:u=<사용자 전>:p=<제공자 전>:o=<운영 전>
 ```
 
-전은 0.01원이다. 서버 `POST /settle`은 `settle.mjs`의 메모 기록을 호출한다.
+전은 0.01원이다. 서버 기본 `POST /settle`은 로컬넷에서 `post_epoch`를 호출한다. devnet 클러스터만 이 메모 거래를 보낸다.

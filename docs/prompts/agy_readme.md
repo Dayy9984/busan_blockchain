@@ -1,0 +1,3 @@
+너는 이 저장소(/Users/qts/solana_hakbin)의 공개 GitHub README.md 를 쓰는 작가다. SPEC.md, docs/TECH.md, docs/deck/index.html(슬라이드 문구), solana/E2E_RESULT.md, solana/LOCALNET_FLOW.md, 각 폴더 README.md 를 읽고 사실만 쓴다.
+한국어. 구성: 한 줄 소개 → 해커톤 트랙(부산 블록체인 해커톤 2026 2번 트랙 Solana Venture)과 심사 기준 대응표(사업모델/시장성/글로벌 확장/결제와 소비자 앱) → 문제 → 해결과 사용 흐름 → ChatGPT 광고와 차이 → 개인정보 원칙 → 포인트 규칙 → 솔라나 구조(지갑 종류, 계정, 명령, 거래 흐름, 거버넌스 정확한 규칙) → 테스트넷(로컬 검증기)에서 검증한 것(서명 포함, 문서에 있는 것만) → 폴더 구조 → 설치·실행(서버 포트 47800, 검증기 18899) → 테스트 → 로드맵 → 제출물 링크 자리 → 라이선스(Liquid Glass MIT).
+과장 금지, 확인 안 된 것은 그대로 표시. 결과를 docs/gen/README.gemini.md 에만 저장하고 다른 파일은 수정하지 마라.

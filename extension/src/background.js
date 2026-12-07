@@ -7,7 +7,7 @@ import {
   DAILY_CAP, HOLD_MS, credit, emptyLedger, normalizeLedger, pointsOn, viewEligible,
 } from './points.js';
 import { DEFAULT_PREFS, sanitizePrefs, serverAccepted } from './prefs.js';
-import { acceptContentMessage, acceptPanelMessage, knownCategory } from './protocol.js';
+import { acceptContentMessage, acceptPanelMessage, knownCategory, stateForPanel } from './protocol.js';
 import {
   applyDecision, decideRetry, enqueue, impressionBody, normalizeHistory, normalizeQueue, safeHttpUrl,
 } from './queue.js';
@@ -74,8 +74,9 @@ function storageGet(keys) {
 
 function publicState() {
   const ad = mem.ad;
-  return {
+  return stateForPanel({
     type: 'STATE',
+    anonId: mem.anonId,
     consented: mem.consented,
     status: mem.generating ? 'thinking' : 'idle',
     sim: mem.sim,
@@ -97,13 +98,15 @@ function publicState() {
     adsSource: mem.adsSource,
     demoMode: Boolean(mem.prefs.demoMode),
     prefs: mem.prefs,
-  };
+  });
 }
 
 function push() {
   if (!mem.port) return;
+  const state = publicState();
+  if (!state) return;
   try {
-    mem.port.postMessage(publicState());
+    mem.port.postMessage(state);
   } catch {
     // 패널이 이미 닫힌 경우.
   }

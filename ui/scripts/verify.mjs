@@ -142,21 +142,29 @@ async function waitText(cdp, sessionId, needle) {
   throw new Error(`"${needle}" 를 찾지 못했습니다. 본문: ${last.slice(0, 240)}`)
 }
 
-async function shoot(cdp, url, file, needle, blockWebgl) {
+async function shoot(cdp, url, file, needle, blockWebgl, options = {}) {
   const created = await cdp.send('Target.createTarget', { url: 'about:blank' })
   const attached = await cdp.send('Target.attachToTarget', { targetId: created.targetId, flatten: true })
   const sessionId = attached.sessionId
   await cdp.send('Page.enable', {}, sessionId)
   await cdp.send(
     'Emulation.setDeviceMetricsOverride',
-    { width, height, deviceScaleFactor: 1, mobile: false },
+    { width, height: options.height || height, deviceScaleFactor: 1, mobile: false },
     sessionId,
   )
   if (blockWebgl) {
     await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: WEBGL_BLOCK }, sessionId)
   }
   await cdp.send('Page.navigate', { url }, sessionId)
-  const text = await waitText(cdp, sessionId, needle)
+  let text = await waitText(cdp, sessionId, needle)
+  for (const extra of options.needles || []) text = await waitText(cdp, sessionId, extra)
+  if (/TypeError|Application error|Cannot read properties/.test(text)) {
+    throw new Error(`화면 오류: ${text.slice(0, 240)}`)
+  }
+  if (options.prepare) {
+    await cdp.send('Runtime.evaluate', { expression: options.prepare, returnByValue: true }, sessionId)
+    await new Promise((resolve) => setTimeout(resolve, 300))
+  }
   const probe = await cdp.send(
     'Runtime.evaluate',
     {
@@ -184,7 +192,7 @@ async function shoot(cdp, url, file, needle, blockWebgl) {
 }
 
 async function main() {
-  await run(process.execPath, ['--experimental-strip-types', '--test', 'src/messages.test.ts', 'src/reducer.test.ts'])
+  await run(process.execPath, ['--experimental-strip-types', '--test', 'src/messages.test.ts', 'src/reducer.test.ts', 'src/wallet.test.ts', 'src/wallet-solana.test.ts'])
   await assertDist()
 
   const preview = spawn(
@@ -226,6 +234,18 @@ async function main() {
   const fallback = await shoot(cdp, `${base}/sidepanel.html`, path.join(screenDir, 'sidepanel-nowebgl.png'), '열기', true)
   const options = await shoot(cdp, `${base}/options.html`, path.join(screenDir, 'options.png'), '최저 단가', false)
   const onboarding = await shoot(cdp, `${base}/onboarding.html`, path.join(screenDir, 'onboarding.png'), '동의하고 시작', false)
+  const wallet = await shoot(
+    cdp,
+    `${base}/sidepanel.html?tab=points`,
+    path.join(screenDir, 'wallet.png'),
+    '지갑 만들기',
+    false,
+    {
+      height: 1100,
+      needles: ['포인트 청구 서명', '테스트넷 전용'],
+      prepare: `document.querySelector('[data-screen="wallet"]')?.scrollIntoView({block:'start'})`,
+    },
+  )
 
   if (!fallback.probe?.webgl2Null) throw new Error('WebGL2 를 막았는데 getContext("webgl2") 가 null 이 아닙니다.')
   if (!fallback.probe.hasNow || !fallback.probe.hasOpen) throw new Error('WebGL2 가 없을 때 지금/열기 문구가 없습니다.')
@@ -235,6 +255,7 @@ async function main() {
     ['sidepanel-nowebgl', fallback],
     ['options', options],
     ['onboarding', onboarding],
+    ['wallet', wallet],
   ]) {
     if (shot.bytes < 8000) throw new Error(`${name} 스크린샷이 너무 작습니다.`)
   }

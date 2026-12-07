@@ -1,4 +1,5 @@
 import { pickAd, userPoints } from '../../shared/pickAd.js'
+import { DEFAULT_RPC } from './wallet-core.ts'
 
 export const HOLD_MS = 5000
 export const DAILY_CAP = 300
@@ -9,6 +10,7 @@ export type Prefs = {
   blockedCategories: string[]
   maxPerHour: number
   serverUrl: string
+  rpcUrl: string
   demoMode: boolean
 }
 
@@ -45,6 +47,7 @@ export type PanelState = {
   queueLength: number
   adsSource: string
   demoMode: boolean
+  anonId: string
   prefs: Prefs
 }
 
@@ -89,6 +92,7 @@ export function defaultPrefs(demoMode = false): Prefs {
     blockedCategories: [],
     maxPerHour: 30,
     serverUrl: 'http://localhost:47800',
+    rpcUrl: DEFAULT_RPC,
     demoMode,
   }
 }
@@ -141,6 +145,7 @@ export function seedModel(world: World, demoMode = true): FakeModel {
       queueLength: 0,
       adsSource: 'sample',
       demoMode,
+      anonId: 'preview-anon',
       prefs,
     },
   }

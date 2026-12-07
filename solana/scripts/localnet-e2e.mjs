@@ -120,6 +120,7 @@ async function main() {
   rmSync(resultPath, { force: true });
   const payer = Keypair.generate();
   const settler = Keypair.generate();
+  const claimer = Keypair.generate();
   const founders = [Keypair.generate(), Keypair.generate(), Keypair.generate()];
   const keyDir = mkdtempSync(join(tmpdir(), 'jamkkan-e2e-'));
   const keyFile = join(keyDir, 'payer.json');
@@ -157,7 +158,7 @@ async function main() {
       blockhash: latest.blockhash,
       lastValidBlockHeight: latest.lastValidBlockHeight,
     }, 'confirmed');
-    for (const kp of [settler, ...founders]) await fund(connection, payer, kp, 2);
+    for (const kp of [settler, claimer, ...founders]) await fund(connection, payer, kp, 2);
 
     const deployedText = runCli([
       'program', 'deploy',
@@ -208,9 +209,15 @@ async function main() {
     if (claimAt < 0) throw new Error('증명이 비어 있습니다. 잎을 더 넣어야 합니다');
     const good = tree.leaves[claimAt];
     const goodHash = anonHash(good.anonId);
-    sigs.claim = await sendIx(connection, payer, [
-      claimIx(payer.publicKey, epoch, goodHash, good.points, tree.proofs[claimAt]),
+    sigs.claim = await sendIx(connection, claimer, [
+      claimIx(claimer.publicKey, epoch, goodHash, good.points, tree.proofs[claimAt]),
     ]);
+    await expectFail(
+      () => sendIx(connection, claimer, [
+        claimIx(claimer.publicKey, epoch, goodHash, good.points, tree.proofs[claimAt]),
+      ]),
+      'already in use',
+    );
 
     const badLeaf = tree.leaves.find((_, i) => i !== claimAt);
     const badHash = anonHash(badLeaf.anonId);
@@ -220,7 +227,7 @@ async function main() {
       return copy;
     });
     await expectFail(
-      () => sendIx(connection, payer, [claimIx(payer.publicKey, epoch, badHash, badLeaf.points, badProof)]),
+      () => sendIx(connection, claimer, [claimIx(claimer.publicKey, epoch, badHash, badLeaf.points, badProof)]),
       'merkle proof rejected',
     );
 
@@ -280,6 +287,7 @@ async function main() {
 
     const claimInfo = decodeClaim((await readAccount(connection, claimPda(epoch, goodHash)[0])).data);
     assertEq('청구 금액', claimInfo.amount, BigInt(good.points));
+    assertEq('청구자', claimInfo.claimer.toBase58(), claimer.publicKey.toBase58());
     if (!claimInfo.anonHash.equals(Buffer.from(goodHash))) throw new Error('청구 해시가 다릅니다');
 
     const memo = buildMemo({
@@ -334,6 +342,8 @@ async function main() {
       `- 캠페인 예치: 예산 ${budget} + 보증금 ${bond} 람포트. 계정 람포트 ${campaignInfo.lamports}`,
       `- 구간 ${epoch} 루트: ${rootHex}`,
       `- 합계: 사용자 ${userTotal} / 제공자 ${providerTotal} / 운영 ${opsTotal}`,
+      `- 청구자: ${claimer.publicKey.toBase58()} (수수료·임대료를 냄)`,
+      '- 같은 구간·해시 재청구: 거부됨 (already in use)',
       '- 잘못된 증명: 거부됨 (merkle proof rejected)',
       '- 한 그룹 반대 실행: 거부됨. Params 는 6000/2000/2000, 하루 상한 300 유지',
       '- 세 그룹 과반 실행: Params 5000/3000/2000, 하루 상한 280',

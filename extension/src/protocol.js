@@ -49,3 +49,30 @@ export function acceptPanelMessage(msg) {
       return null;
   }
 }
+
+const ANON_RE = /^[A-Za-z0-9._:-]{1,128}$/;
+
+export function cleanAnonId(value) {
+  return typeof value === 'string' && ANON_RE.test(value) ? value : '';
+}
+
+function copyWithoutBanned(obj) {
+  const next = {};
+  for (const key of Object.keys(obj)) {
+    if (BANNED.has(key)) continue;
+    next[key] = obj[key];
+  }
+  return next;
+}
+
+export function stateForPanel(state) {
+  if (!state || typeof state !== 'object' || Array.isArray(state)) return null;
+  if (state.type !== 'STATE') return null;
+  const next = copyWithoutBanned(state);
+  if (next.prefs && typeof next.prefs === 'object' && !Array.isArray(next.prefs)) {
+    next.prefs = copyWithoutBanned(next.prefs);
+  }
+  next.type = 'STATE';
+  next.anonId = cleanAnonId(state.anonId);
+  return next;
+}

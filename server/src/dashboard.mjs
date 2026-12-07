@@ -62,8 +62,40 @@ function safeExplorer(url) {
   return typeof url === 'string' && url.startsWith('https://explorer.solana.com/') ? url : '';
 }
 
+function chainSection(chain, chainError) {
+  if (!chain) {
+    const text = chainError ? `체인을 읽지 못했습니다. ${chainError}` : '체인 상태를 조회하지 않았습니다.';
+    return `<h2>체인 상태</h2><p class="lead">${escapeHtml(text)}</p>`;
+  }
+  const p = chain.params || {};
+  const proposals = chain.proposals || [];
+  const proposalRows = proposals.length
+    ? proposals.map((row) => `<tr>
+        <td class="num">${escapeHtml(row.id)}</td>
+        <td class="num">${row.userBps}/${row.providerBps}/${row.opsBps}</td>
+        <td class="num">${row.dailyCap}</td>
+        <td class="mono">${escapeHtml((row.yes || []).join(','))}</td>
+        <td class="mono">${escapeHtml((row.no || []).join(','))}</td>
+        <td>${row.executed ? '실행됨' : '대기'}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="6" class="empty">제안 없음</td></tr>';
+  return `<h2>체인 상태</h2>
+  <p class="lead">프로그램 <span class="mono">${escapeHtml(chain.programId || '')}</span> · ${escapeHtml(chain.cluster || '')} · ${escapeHtml(chain.rpc || '')}</p>
+  <section class="cards">
+    <div class="card"><span>사용자 bps</span><b>${escapeHtml(p.userBps ?? '—')}</b></div>
+    <div class="card"><span>제공자 bps</span><b>${escapeHtml(p.providerBps ?? '—')}</b></div>
+    <div class="card"><span>운영 bps</span><b>${escapeHtml(p.opsBps ?? '—')}</b></div>
+    <div class="card"><span>하루 상한</span><b>${escapeHtml(p.dailyCap ?? '—')}</b></div>
+  </section>
+  <p class="lead">정산 키 <span class="mono">${escapeHtml(p.settler || '')}</span></p>
+  <table>
+    <thead><tr><th class="num">제안</th><th class="num">분배 bps</th><th class="num">상한</th><th>찬성</th><th>반대</th><th>상태</th></tr></thead>
+    <tbody>${proposalRows}</tbody>
+  </table>`;
+}
+
 export function renderDashboard(model) {
-  const { campaigns, categories, dist, epochs } = model;
+  const { campaigns, categories, dist, epochs, chain, chainError } = model;
   const campaignRows = campaigns.length
     ? campaigns.map((c) => `<tr>
         <td>${escapeHtml(c.advertiser)}</td>
@@ -82,7 +114,8 @@ export function renderDashboard(model) {
     ? epochs.map((e) => {
         const link = safeExplorer(e.explorer);
         const sig = e.signature ? escapeHtml(e.signature) : '—';
-        const href = link ? `<a href="${escapeHtml(link)}">devnet 탐색기</a>` : '—';
+        const label = link && link.includes('cluster=custom') ? '테스트넷 탐색기' : 'devnet 탐색기';
+        const href = link ? `<a href="${escapeHtml(link)}">${label}</a>` : '—';
         return `<tr>
           <td class="num">${e.epoch}</td>
           <td class="mono">${escapeHtml(e.root)}</td>
@@ -142,6 +175,7 @@ export function renderDashboard(model) {
     <thead><tr><th>카테고리</th><th class="num">건수</th></tr></thead>
     <tbody>${catRows}</tbody>
   </table>
+  ${chainSection(chain, chainError)}
   <h2>정산 기록</h2>
   <table>
     <thead><tr><th class="num">구간</th><th>머클 루트</th><th>상태</th><th>서명</th><th>탐색기</th><th>안내</th></tr></thead>

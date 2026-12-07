@@ -1,10 +1,25 @@
+export const DEFAULT_RPC = 'http://127.0.0.1:18899';
+
 export const DEFAULT_PREFS = {
   floorKrwPerView: 0,
   blockedCategories: [],
   maxPerHour: 30,
   serverUrl: 'http://localhost:47800',
+  rpcUrl: DEFAULT_RPC,
   demoMode: false,
 };
+
+function cleanRpc(value, fallback) {
+  try {
+    const u = new URL(String(value).trim());
+    if (u.username || u.password) return fallback;
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return fallback;
+    const path = u.pathname === '/' ? '' : u.pathname.replace(/\/$/, '');
+    return `${u.origin}${path}`;
+  } catch {
+    return fallback;
+  }
+}
 
 function cleanServer(value, fallback) {
   try {
@@ -45,6 +60,7 @@ export function sanitizePrefs(input, base = DEFAULT_PREFS) {
     blockedCategories: blocked,
     maxPerHour: Number.isFinite(max) && max >= 0 ? Math.round(max) : base.maxPerHour,
     serverUrl: cleanServer(src.serverUrl ?? base.serverUrl, base.serverUrl),
+    rpcUrl: cleanRpc(src.rpcUrl ?? base.rpcUrl, base.rpcUrl || DEFAULT_RPC),
     demoMode,
   };
 }

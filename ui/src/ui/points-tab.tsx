@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { GlassCard, GlassSlideToConfirm } from '@/components/liquid-glass'
 import { REDEEM_AT, type PanelState } from '@/model'
 import { CountUp } from '@/ui/count-up'
+import { WalletPanel } from '@/ui/wallet-panel'
 
 export function PointsTab({ state }: { state: PanelState }) {
   const [hint, setHint] = useState<string | null>(null)
@@ -26,6 +27,7 @@ export function PointsTab({ state }: { state: PanelState }) {
           교환까지 남은 포인트 {left.toLocaleString('ko-KR')}P · 5,000P부터
         </p>
       </GlassCard>
+      <WalletPanel state={state} />
       <GlassSlideToConfirm
         pendingLabel="확인 중"
         successLabel="안내"

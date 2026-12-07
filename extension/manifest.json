@@ -60,7 +60,9 @@
       "resources": [
         "src/content-main.js",
         "src/detect.js",
-        "lib/*.js"
+        "src/overlay.js",
+        "lib/*.js",
+        "lib/img/*.jpg"
       ],
       "matches": [
         "https://chatgpt.com/*",

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>잠깐</title>
+  <link rel="stylesheet" href="./sidepanel.css">
+</head>
+<body>
+  <header class="top">
+    <h1>잠깐</h1>
+    <p id="status" class="status" role="status">대기</p>
+  </header>
+
+  <section id="consent">
+    <h2>광고 수신 동의</h2>
+    <p>AI가 답을 만드는 동안 이 사이드 패널에만 관련 광고를 띄웁니다. 주제 판단은 기기 안에서 하고, 대화 내용은 전송하지 않습니다.</p>
+    <p class="help">서버로는 광고 번호, 화면 종류, 임의 아이디, 시각, 일회용 번호만 갑니다.</p>
+    <div class="row">
+      <button id="agree" class="primary" type="button">동의하고 시작</button>
+      <button id="later" class="ghost" type="button">나중에</button>
+    </div>
+  </section>
+
+  <div id="app" hidden>
+    <article id="ad-card" class="card" hidden>
+      <p class="kicker">광고</p>
+      <p id="ad-who"></p>
+      <h2 id="ad-title"></h2>
+      <p id="ad-body"></p>
+      <button id="open-ad" class="primary" type="button">열기</button>
+    </article>
+
+    <section class="block">
+      <h2>왜 이 광고?</h2>
+      <p id="why-name">—</p>
+      <p>기기 안에서 판단, 대화 내용은 전송되지 않음</p>
+    </section>
+
+    <section class="block">
+      <div id="meter" class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-label="5초 유지">
+        <div id="meter-bar" class="meter-bar"></div>
+      </div>
+      <p id="meter-label" class="help">5초 유지 시 포인트</p>
+    </section>
+
+    <section class="points">
+      <p>오늘 <strong id="today">0</strong>P</p>
+      <p>누적 <strong id="total">0</strong>P</p>
+    </section>
+    <p id="cap-line" class="help">상한 300P · 1P = 1원 · 광고비의 60% · 5,000P부터 교환 (준비 중)</p>
+    <p id="mode-line" class="help"></p>
+    <p id="queue-line" class="help"></p>
+    <p id="notice" class="notice" role="status" hidden></p>
+
+    <section class="block">
+      <label for="topic">주제</label>
+      <select id="topic">
+        <option value="">주제 선택</option>
+      </select>
+      <button id="sim" class="primary wide" type="button" disabled>생성 중 시뮬레이션(주제 선택)</button>
+    </section>
+
+    <details class="settings">
+      <summary>설정</summary>
+      <label for="floor">최저 단가 (원/노출)</label>
+      <input id="floor" type="number" min="0" step="1" inputmode="decimal" autocomplete="off">
+      <p class="help">노출당 광고비(cpm ÷ 1000)가 이 값보다 낮으면 제외합니다.</p>
+
+      <fieldset>
+        <legend>차단 카테고리</legend>
+        <div id="blocks"></div>
+      </fieldset>
+      <fieldset>
+        <legend>기본 차단</legend>
+        <div id="locked"></div>
+      </fieldset>
+
+      <label for="max">시간당 최대</label>
+      <input id="max" type="number" min="0" step="1" inputmode="numeric" autocomplete="off">
+
+      <label for="server">서버 주소</label>
+      <input id="server" type="text" inputmode="url" autocomplete="off" spellcheck="false">
+
+      <label class="check" for="demo">
+        <input id="demo" type="checkbox">
+        데모 모드 (서버에 보내지 않고 샘플 광고)
+      </label>
+      <p id="saved" class="help" aria-live="polite"></p>
+    </details>
+  </div>
+  <script type="module" src="./sidepanel.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "jamkkan-extension",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "bash scripts/sync-shared.sh",
+    "icons": "node scripts/gen-icons.mjs",
+    "test": "bash scripts/sync-shared.sh && node scripts/gen-icons.mjs && node --test",
+    "verify": "node scripts/verify.mjs"
+  }
+}

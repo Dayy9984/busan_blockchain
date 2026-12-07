@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  color: #1c1917;
+  background: #efe7fb;
+}
+
+.scene {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(165deg, #d5e4ff 0%, #f4e4ff 48%, #ffe4cc 100%);
+}
+
+.orb {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.orb-a {
+  top: 72px;
+  left: -48px;
+  width: 230px;
+  height: 230px;
+  background: radial-gradient(circle, rgba(72, 112, 255, 0.92) 0%, rgba(72, 112, 255, 0) 68%);
+}
+
+.orb-b {
+  top: 300px;
+  right: -80px;
+  width: 260px;
+  height: 190px;
+  background: radial-gradient(circle, rgba(255, 110, 164, 0.78) 0%, rgba(255, 110, 164, 0) 70%);
+}
+
+.orb-c {
+  bottom: 24px;
+  left: 28px;
+  width: 210px;
+  height: 210px;
+  background: radial-gradient(circle, rgba(255, 176, 72, 0.84) 0%, rgba(255, 176, 72, 0) 70%);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #8a847c;
+}
+
+.status-dot.on {
+  background: #2e58bd;
+  animation: jam-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes jam-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-dot.on {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+html, body { overflow-x: hidden; }

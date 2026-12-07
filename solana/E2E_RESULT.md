@@ -1,0 +1,36 @@
+# 로컬 검증 결과
+
+상태: 통과
+시각: 2026-12-07T05:34:54.839Z
+프로그램: SiWizdaPYwPQo1Z4EcocScrsJAD7mTSCSLSpSvcFqxA
+RPC: http://127.0.0.1:18899
+검증기: 확인 후 종료함
+
+## 계정 대조
+- 캠페인 예치: 예산 1000000 + 보증금 500000 람포트. 계정 람포트 2898960
+- 구간 1 루트: 40dde0d2c9b4247de889e29a2c5baec6a46f46373157095305eba115ce8cb586
+- 합계: 사용자 1200 / 제공자 400 / 운영 400
+- 잘못된 증명: 거부됨 (merkle proof rejected)
+- 한 그룹 반대 실행: 거부됨. Params 는 6000/2000/2000, 하루 상한 300 유지
+- 세 그룹 과반 실행: Params 5000/3000/2000, 하루 상한 280
+- 메모 재조회 루트: 40dde0d2c9b4247de889e29a2c5baec6a46f46373157095305eba115ce8cb586 (서버 계산값과 같음)
+- verify.mjs: 검증 일치
+
+## 서명
+- initialize: 5RTq9gE9xQZTZCyySw4XftgmJMYSqWZx7sCPQYD5gWrHCZLXoZzCmgCCAKRu1gpmpnqYVL7USDizQ7SpfNwecNFa
+- init_founder_0: 3fte3MF2D1WQkkUp49d5SgYAsSTiRRfn5QvydC7xf67mdsWfui4F1cUz4cG5YFbpH3dkTCKPaNXhn88PbwZszL97
+- init_founder_1: 64kiXX9SZHT8Vj5E1pPxpyikv7fz78UBsrEXLUMMwZxKkFtsQf3Lr8oBeojTb8Dkp64x6WfERXxMGPMczmR2vYXC
+- init_founder_2: 4rykuNvnfHenXjRSBfMcWHBQ2GmSiZizGR6fPtn2HgNs1Yd9wmk4AsVnakkR8Rsyde77bRfSt16Z5yM88XtdquvQ
+- create_campaign: BZqtB1QTTMR3UtzLof7LFe74mjQWpkJ5BsePUJaoVuY8iDRieKETkm8skz642TNqRTvgKPCcgUyqmRanom2KKKK
+- post_epoch: XfRdDjLKGANpKKwBS4vZEE1dKUVLL5H7UEkWvYyrQhqBXyExWbwq7T55KvMK2Mz1n36X57HxTuHqMmNjdG275mY
+- claim: 5EiijB8srhNDr49Eu4gwffh2G544Nyc2jskUrT411ARrA61Bj8zP2L9c23fdg5pBKyEVEwpoaQHCCT9cpEbiS1Rd
+- propose_oppose: 4hCdRDHvJ9XwEhMzSfA9S3K5CNrs5v4ZWMkBW5ypGb6NuxNefrXuBKiUYHk7KYqK7u6NhxQWAxrMtCkddeH7PtN9
+- vote_user_no: 9Hed8sUjhYa63vANENGpmryPGFxwG6tXnRA4k1er3KMjBV2JdX9JnfsyjhCVR6fD2SJqe5AffxnNZnx554aH2Zn
+- vote_provider_yes: 265CvkwXMtzEdGGSBeT7H8w5Q5WRPjdNkDz8rAiAqZ8yJAjBdWeLQ65Qi9jVFzbHyU5z6j3xsTnGXZmjcpR91rVL
+- vote_ops_yes: wnJEBqK2Z3UQp8TSTbrfGHMSE59tj4LFJCgcnjqwi6YEQZAxt8xAkKotcGmB2tzc8VTzf5RytFFqXdkUmemRLdL
+- propose_pass: 4qDL8X7FU5hXbC2AQyahAKSbLAK6KJa6Q8d6oFN6bt8fiUfKtnbgYAomDAucqxGhCDdKS8ZtYAGWTYJ1ZmE4ipjq
+- vote_pass_0: DC8jnceP9yv8zpnGS8zr9MrojmreeSkanmbztk7K5sGyao9o8sNvP8KUjVez6YrejENdt2LgqTHof79oF8ur2K9
+- vote_pass_1: 4uwn4gqSiwjGGzd6zZUeGf6zhGFjebQR31fDe4bkpHh9EF4XhxJFwE6MktggM9vZbTxAvwgXWafrBzpgv67GrzuZ
+- vote_pass_2: 4EAPiLenaDXNSp65eWACenSxRzNAweekwVYUuTtDbH4nRs554iz3GYN9wnmKrKSUBbsNjHv6zpbLgB5MSCkfrVkp
+- execute_pass: 2nDG2J3YamVsUh2YWeXgCNpBHzSifRyYyffPAYzXNwbCV7tAvhkByc352SnQk1LhtLF5hH3gKaJobMKAkk1CoHHB
+- memo: 3KAjdjJn9Uhekk3faEcZN1Ax3t8vfQLRftFDhnhMwt1gdGZBAQzXk1evES5iu1RFYQKhM2nuZE24xT8y8MLXEHGU

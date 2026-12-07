@@ -1,0 +1,16 @@
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+jamkkan = "SiWizdaPYwPQo1Z4EcocScrsJAD7mTSCSLSpSvcFqxA"
+
+[programs.devnet]
+jamkkan = "SiWizdaPYwPQo1Z4EcocScrsJAD7mTSCSLSpSvcFqxA"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
+
+[workspace]
+members = ["programs/*"]

@@ -1,0 +1,20 @@
+[package]
+name = "jamkkan"
+version = "0.1.0"
+description = "잠깐 정산 프로그램. 포인트 장부 기록. 보상 토큰 전송 없음."
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "jamkkan"
+
+[features]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+cpi = ["no-entrypoint"]
+default = []
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+anchor-lang = "0.30.1"

@@ -1,0 +1,13 @@
+import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { classify } from './classify.js';
+import { pickAd, userPoints } from './pickAd.js';
+const ads = JSON.parse(readFileSync(new URL('./ads.sample.json', import.meta.url)));
+assert.equal(classify('React 컴포넌트 tailwind로 고쳐줘').category, 'dev.frontend');
+assert.equal(classify('자기소개서 면접 준비').category, 'career.job');
+assert.equal(classify('안녕').category, 'general');
+const a = pickAd(ads, 'dev.frontend', {}, [], 'cli');
+assert.ok(a.categories.includes('dev.frontend'));
+assert.notEqual(pickAd(ads, 'general', {}, [], 'web').id, 'c_signal_bad');
+assert.equal(userPoints({ cpmKrw: 10000 }), 6);
+console.log('shared ok');

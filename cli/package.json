@@ -1,0 +1,16 @@
+{
+  "name": "jamkkan",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "잠깐 — Claude Code 상태 표시줄 광고 CLI",
+  "bin": {
+    "jamkkan": "./bin/jamkkan.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

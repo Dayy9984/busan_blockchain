@@ -1,0 +1,37 @@
+{
+  "cluster": "localnet",
+  "rpc": "http://127.0.0.1:18899",
+  "faucetPort": 19900,
+  "programId": "SiWizdaPYwPQo1Z4EcocScrsJAD7mTSCSLSpSvcFqxA",
+  "validatorPid": 7620,
+  "ledger": "/tmp/jamkkan-ledger",
+  "accounts": {
+    "params": "89Y4wVWUoLUB1Q8TjGkQwqTbcf5UPLa48XMnjuTdGtyo",
+    "registry": "3MmPRt4dKtvNpa6ZTHRVCtMAAESUePBoaQgJDh3nb73x",
+    "authority": "DVyoYqhzgAFJ4CdWEvhPZCzJ5b2ntfUcz5shQGne2H6U",
+    "settler": "J8JZTk1jfXhiPD5Eydd5w7EEG9Pef9XwuvBCQZwuVWoY",
+    "founders": [
+      "6oATqyYPKWLfHPUxtSrkqwH87zSSeyHdjSXWSgatHN1T",
+      "DUoe2qzk7YFijrdwpypxui2dnKjqgXXthxxngbRTZu2V",
+      "7r2Rtm6XFDo9AqDaCof2zXsnRcRknfUvu1dTMDeMjTRh"
+    ],
+    "founderCounts": [
+      1,
+      1,
+      1
+    ],
+    "advertiser": "2ikgBYLEiJRJbypafWaAvDwsu6rcmck5cRCzBzq9Y7kL",
+    "campaign": "DcNtu1ARLgk9XsB5oNKXFZQD2RHYLodUFmWXC6FxUx3u",
+    "campaignId": 1
+  },
+  "keys": {
+    "authority": ".keys/localnet-authority.json",
+    "settler": ".keys/settler.json",
+    "founders": [
+      ".keys/founder-user.json",
+      ".keys/founder-provider.json",
+      ".keys/founder-ops.json"
+    ],
+    "advertiser": ".keys/advertiser.json"
+  }
+}

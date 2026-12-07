@@ -8,6 +8,8 @@ export const ACCOUNT_SPACE = {
   params: 8 + 32 + 32 + 2 + 2 + 2 + 4 + 1,
   registry: 8 + 2 * 3 + 32 * 3 + 1,
   epoch: 8 + 8 + 32 + 8 + 8 + 8 + 32 + 1,
+  claim: 8 + 8 + 32 + 8 + 32 + 1,
+  proposal: 8 + 8 + 32 + 2 + 2 + 2 + 4 + 6 + 6 + 1 + 1,
   program: 36,
   programDataHeader: 45,
   bufferHeader: 37,
@@ -151,16 +153,30 @@ export function postEpochIx(settler, epoch, root, userTotal, providerTotal, opsT
   ], concat(u64(epoch), raw32(root), u64(userTotal), u64(providerTotal), u64(opsTotal)));
 }
 
-export function claimIx(payer, epoch, anonHash, amount, proof) {
+export function claimIx(claimer, epoch, anonHash, amount, proof) {
   const [epochRecord] = epochPda(epoch);
   const [claimRecord] = claimPda(epoch, anonHash);
   const siblings = proof.map((p) => raw32(p));
   return ix('claim', [
-    meta(payer, true, true),
+    meta(claimer, true, true),
     meta(epochRecord, false, false),
     meta(claimRecord, false, true),
     meta(SystemProgram.programId, false, false),
   ], concat(u64(epoch), raw32(anonHash), u64(amount), u32(siblings.length), ...siblings));
+}
+
+export function sponsorMemberIx(sponsor, memberAuthority, group) {
+  const [sponsorMember] = memberPda(sponsor);
+  const [member] = memberPda(memberAuthority);
+  const [registry] = registryPda();
+  return ix('sponsor_member', [
+    meta(sponsor, true, true),
+    meta(sponsorMember, false, false),
+    meta(memberAuthority, true, false),
+    meta(member, false, true),
+    meta(registry, false, true),
+    meta(SystemProgram.programId, false, false),
+  ], u8(group));
 }
 
 export function proposeIx(proposer, id, userBps, providerBps, opsBps, dailyCap) {
@@ -254,9 +270,31 @@ export function decodeEpoch(data) {
 export function decodeClaim(data) {
   const buf = Buffer.from(data);
   expectDisc(buf, 'ClaimRecord');
+  if (buf.length < ACCOUNT_SPACE.claim) throw new Error('ClaimRecord 길이가 짧습니다');
   let o = 8;
   const epoch = buf.readBigUInt64LE(o); o += 8;
   const anonHash = Buffer.from(buf.subarray(o, o += 32));
   const amount = buf.readBigUInt64LE(o); o += 8;
-  return { epoch, anonHash, amount, bump: buf[o] };
+  const claimer = new PublicKey(buf.subarray(o, o += 32));
+  return { epoch, anonHash, amount, claimer, bump: buf[o] };
+}
+
+export function decodeProposal(data) {
+  const buf = Buffer.from(data);
+  expectDisc(buf, 'Proposal');
+  if (buf.length < ACCOUNT_SPACE.proposal) throw new Error('Proposal 길이가 짧습니다');
+  let o = 8;
+  const id = buf.readBigUInt64LE(o); o += 8;
+  const proposer = new PublicKey(buf.subarray(o, o += 32));
+  const userBps = buf.readUInt16LE(o); o += 2;
+  const providerBps = buf.readUInt16LE(o); o += 2;
+  const opsBps = buf.readUInt16LE(o); o += 2;
+  const dailyCap = buf.readUInt32LE(o); o += 4;
+  const yes = [buf.readUInt16LE(o), buf.readUInt16LE(o + 2), buf.readUInt16LE(o + 4)];
+  o += 6;
+  const no = [buf.readUInt16LE(o), buf.readUInt16LE(o + 2), buf.readUInt16LE(o + 4)];
+  o += 6;
+  const executed = buf[o] === 1;
+  o += 1;
+  return { id, proposer, userBps, providerBps, opsBps, dailyCap, yes, no, executed, bump: buf[o] };
 }

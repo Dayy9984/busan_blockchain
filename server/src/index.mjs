@@ -1,6 +1,7 @@
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from './http.mjs';
+import { clusterConfig } from '../../solana/lib/cluster.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const serverRoot = join(here, '..');
@@ -16,8 +17,10 @@ const server = await createServer({
   taxonomyFile: process.env.JAMKKAN_TAXONOMY || join(repoRoot, 'shared', 'taxonomy.json'),
 });
 
+const cluster = clusterConfig();
 console.log(`잠깐 서버 http://${host}:${port}`);
 console.log(`대시보드 http://${host}:${port}/dashboard`);
+console.log(`클러스터 ${cluster.cluster} ${cluster.rpc}`);
 server.on('error', (err) => {
   console.error(err);
   process.exit(1);

@@ -41,7 +41,11 @@ test('post_epoch 와 claim 직렬화 길이가 borsh 와 맞다', () => {
   const proof = [Buffer.alloc(32, 1), Buffer.alloc(32, 2)];
   const claim = claimIx(payer.publicKey, 3, Buffer.alloc(32, 9), 600, proof);
   assert.equal(claim.data.length, 8 + 8 + 32 + 8 + 4 + 64);
+  assert.equal(claim.keys[0].pubkey.toBase58(), payer.publicKey.toBase58());
+  assert.equal(claim.keys[0].isSigner, true);
   assert.equal(ACCOUNT_SPACE.params, 83);
   assert.equal(ACCOUNT_SPACE.registry, 111);
   assert.equal(ACCOUNT_SPACE.epoch, 105);
+  assert.equal(ACCOUNT_SPACE.claim, 89);
+  assert.equal(ACCOUNT_SPACE.proposal, 72);
 });

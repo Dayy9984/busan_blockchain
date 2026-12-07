@@ -10,8 +10,17 @@ import { SettingsTab } from '@/ui/settings-tab'
 
 type Tab = 'now' | 'points' | 'settings'
 
+function tabFromLocation(): Tab {
+  if (typeof window === 'undefined') return 'now'
+  const query = new URLSearchParams(window.location.search).get('tab') || ''
+  const hash = window.location.hash.replace(/^#/, '')
+  const raw = query || hash
+  if (raw === 'now' || raw === 'points' || raw === 'settings') return raw
+  return 'now'
+}
+
 function Panel({ state, send }: { state: PanelState; send: (msg: PanelOutbound) => void }) {
-  const [tab, setTab] = useState<Tab>('now')
+  const [tab, setTab] = useState<Tab>(tabFromLocation)
   if (!state.consented) {
     return (
       <Scene>
@@ -59,7 +68,7 @@ export function OptionsApp() {
     <Scene>
       <header>
         <h1 className="text-lg font-semibold">설정</h1>
-        <p className="mt-1 text-sm text-neutral-700">최저 단가, 차단 주제, 데모 모드, 서버 주소</p>
+        <p className="mt-1 text-sm text-neutral-700">최저 단가, 차단 주제, 데모 모드, 서버 주소, 테스트넷 RPC</p>
       </header>
       <SettingsTab state={state} send={send} />
     </Scene>

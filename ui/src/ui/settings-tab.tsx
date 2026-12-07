@@ -5,19 +5,22 @@ import { Switch } from '@/components/liquid-glass/controls/Switch'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
 import topics from '../../../shared/taxonomy.json'
 import { prefsMessage, type PanelOutbound, type PanelState, type Prefs, type Topic } from '@/model'
+import { DEFAULT_RPC } from '@/wallet-core'
 
 const names = topics as Topic[]
 
 export function SettingsTab({ state, send }: { state: PanelState; send: (msg: PanelOutbound) => void }) {
   const [draft, setDraft] = useState<Prefs>(state.prefs)
   const [serverFocused, setServerFocused] = useState(false)
+  const [rpcFocused, setRpcFocused] = useState(false)
 
   useEffect(() => {
     setDraft((prev) => ({
       ...state.prefs,
       serverUrl: serverFocused ? prev.serverUrl : state.prefs.serverUrl,
+      rpcUrl: rpcFocused ? prev.rpcUrl : state.prefs.rpcUrl || DEFAULT_RPC,
     }))
-  }, [state.prefs, serverFocused])
+  }, [state.prefs, serverFocused, rpcFocused])
 
   const commit = (next: Prefs) => {
     setDraft(next)
@@ -83,6 +86,26 @@ export function SettingsTab({ state, send }: { state: PanelState; send: (msg: Pa
           onBlur={() => setServerFocused(false)}
         />
         <p className="text-xs leading-relaxed text-neutral-600">광고 목록만 받아 옵니다. 대화 내용은 보내지 않습니다.</p>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <p className="text-sm font-semibold" id="rpc-label">
+          테스트넷 RPC
+        </p>
+        <GlassInput
+          aria-labelledby="rpc-label"
+          value={draft.rpcUrl || ''}
+          onValueChange={(value) => commit({ ...draft, rpcUrl: value ?? '' })}
+          placeholder="http://127.0.0.1:18899"
+          clearLabel="주소 지우기"
+          size="md"
+          className="w-full"
+          spellCheck={false}
+          autoCapitalize="off"
+          onFocus={() => setRpcFocused(true)}
+          onBlur={() => setRpcFocused(false)}
+        />
+        <p className="text-xs leading-relaxed text-neutral-600">로컬 검증기 주소입니다. 메인넷 주소는 쓰지 마세요.</p>
       </div>
     </div>
   )

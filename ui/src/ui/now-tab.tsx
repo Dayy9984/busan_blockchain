@@ -34,6 +34,9 @@ export function NowTab({ state, send }: { state: PanelState; send: (msg: PanelOu
       <GlassCard className="w-full p-4 text-neutral-900">
         {state.ad ? (
           <div className="flex flex-col gap-2">
+            {state.ad.image ? (
+              <img src={state.ad.image} alt="" className="-mx-1 -mt-1 aspect-[1200/628] w-[calc(100%+0.5rem)] rounded-xl object-cover" />
+            ) : null}
             <p className="text-xs font-medium text-neutral-500">{state.ad.advertiser}</p>
             <h2 className="text-base font-semibold leading-snug">{state.ad.title}</h2>
             <p className="text-sm leading-relaxed text-neutral-700">{state.ad.body}</p>

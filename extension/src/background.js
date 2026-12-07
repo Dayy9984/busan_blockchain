@@ -83,6 +83,7 @@ function publicState() {
       advertiser: String(ad.advertiser || ''),
       title: String(ad.title || ''),
       body: String(ad.body || ''),
+      image: ad.image ? (/^https?:/.test(ad.image) ? String(ad.image) : chrome.runtime.getURL('lib/' + ad.image)) : '',
     } : null,
     categoryName: ad ? categoryName(mem.category || 'general') : '',
     shownAt: mem.shownAt,

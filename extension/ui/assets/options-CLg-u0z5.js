@@ -1,0 +1,1 @@
+import{_ as e,n as t,s as n,v as r,y as i}from"./src-Dw4wkU7c.js";var a=i(r(),1),o=e(),s=n();(0,o.createRoot)(document.getElementById(`root`)).render((0,s.jsx)(a.StrictMode,{children:(0,s.jsx)(t,{})}));

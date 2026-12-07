@@ -6,6 +6,7 @@ EXT="$(cd "$HERE/.." && pwd)"
 ROOT="$(cd "$EXT/.." && pwd)"
 DEST="$EXT/lib"
 mkdir -p "$DEST"
+mkdir -p "$DEST/img" && cp "$ROOT"/shared/img/*.jpg "$DEST/img/"
 for f in classify.js taxonomy.js pickAd.js ads.sample.json; do
   cp "$ROOT/shared/$f" "$DEST/$f"
 done

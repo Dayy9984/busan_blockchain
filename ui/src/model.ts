@@ -32,7 +32,7 @@ export type PanelState = {
   consented: boolean
   status: 'idle' | 'thinking'
   sim: boolean
-  ad: { advertiser: string; title: string; body: string } | null
+  ad: { advertiser: string; title: string; body: string; image?: string } | null
   category: string
   categoryName: string
   shownAt: number | null
@@ -105,7 +105,7 @@ export function isPanelState(msg: unknown): msg is PanelState {
 
 function viewOf(ad: AdCard | null) {
   if (!ad) return null
-  return { advertiser: String(ad.advertiser || ''), title: String(ad.title || ''), body: String(ad.body || '') }
+  return { advertiser: String(ad.advertiser || ''), title: String(ad.title || ''), body: String(ad.body || ''), image: (ad as { image?: string }).image ? '/' + String((ad as { image?: string }).image) : '' }
 }
 
 function choose(ads: AdCard[], category: string, prefs: Prefs, now: number) {

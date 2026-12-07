@@ -1,19 +1,307 @@
 [
- {"id":"c_busan_fe","advertiser":"부산 IT기업 A(예시)","category":"career.job","categories":["career.job","dev.frontend"],"title":"부산 센텀 프론트엔드 개발자 채용","body":"React 2년 이상 · 부산 근무 · 이주 지원금","url":"https://example.com/?c=c_busan_fe","cpmKrw":15000,"cpcKrw":500,"surfaces":["web","cli"]},
- {"id":"c_busan_be","advertiser":"부산 IT기업 B(예시)","category":"career.job","categories":["career.job","dev.backend"],"title":"해운 물류 플랫폼 백엔드 채용","body":"Spring·Kotlin · 문현 BIFC 근무","url":"https://example.com/?c=c_busan_be","cpmKrw":14000,"cpcKrw":450,"surfaces":["web","cli"]},
- {"id":"c_cloud","advertiser":"클라우드사(예시)","category":"dev.infra","categories":["dev.infra","dev.backend"],"title":"스타트업 클라우드 크레딧 100만 원","body":"가입 후 바로 쓰는 서버 크레딧","url":"https://example.com/?c=c_cloud","cpmKrw":12000,"cpcKrw":350,"surfaces":["web","cli"]},
- {"id":"c_gpu","advertiser":"GPU 호스팅(예시)","category":"dev.data","categories":["dev.data"],"title":"H100 시간당 2,900원부터","body":"모델 학습·추론용 GPU 즉시 대여","url":"https://example.com/?c=c_gpu","cpmKrw":13000,"cpcKrw":400,"surfaces":["web","cli"]},
- {"id":"c_course_fe","advertiser":"개발 강의(예시)","category":"dev.frontend","categories":["dev.frontend","study.exam"],"title":"Next.js 실전 강의 40% 할인","body":"이번 주까지 · 수료증 제공","url":"https://example.com/?c=c_course_fe","cpmKrw":9000,"cpcKrw":250,"surfaces":["web","cli"]},
- {"id":"c_mobile","advertiser":"앱 배포 도구(예시)","category":"dev.mobile","categories":["dev.mobile"],"title":"앱 테스트 기기 200종 원격 대여","body":"iOS·안드로이드 실기기 테스트","url":"https://example.com/?c=c_mobile","cpmKrw":10000,"cpcKrw":300,"surfaces":["web","cli"]},
- {"id":"c_web3","advertiser":"부산 블록체인 허브(예시)","category":"dev.web3","categories":["dev.web3"],"title":"부산 블록체인 허브 입주 기업 모집","body":"사무 공간·멘토링·투자 연계","url":"https://example.com/?c=c_web3","cpmKrw":8000,"cpcKrw":200,"surfaces":["web","cli"]},
- {"id":"c_resume","advertiser":"이력서 첨삭(예시)","category":"career.job","categories":["career.job","writing"],"title":"현직자 이력서 첨삭 1회 무료","body":"IT·금융·공기업 현직자 연결","url":"https://example.com/?c=c_resume","cpmKrw":11000,"cpcKrw":300,"surfaces":["web"]},
- {"id":"c_toeic","advertiser":"어학원(예시)","category":"study.exam","categories":["study.exam"],"title":"토익 한 달 집중반 모집","body":"온라인 · 첫 주 무료","url":"https://example.com/?c=c_toeic","cpmKrw":7000,"cpcKrw":180,"surfaces":["web"]},
- {"id":"c_busan_travel","advertiser":"부산 관광(예시)","category":"travel","categories":["travel"],"title":"부산 겨울 여행 숙박 20% 할인","body":"해운대·기장 제휴 숙소","url":"https://example.com/?c=c_busan_travel","cpmKrw":9000,"cpcKrw":250,"surfaces":["web"]},
- {"id":"c_youth","advertiser":"부산시 청년정책(예시)","category":"general","categories":["general","career.job"],"title":"부산 청년 월세 지원 신청 중","body":"만 19~34세 · 최대 월 20만 원","url":"https://example.com/?c=c_youth","cpmKrw":6000,"cpcKrw":150,"surfaces":["web","cli"]},
- {"id":"c_tax","advertiser":"세무 앱(예시)","category":"biz.finance","categories":["biz.finance"],"title":"프리랜서 종합소득세 자동 신고","body":"평균 환급액 확인 무료","url":"https://example.com/?c=c_tax","cpmKrw":10000,"cpcKrw":300,"surfaces":["web"]},
- {"id":"c_design","advertiser":"디자인 도구(예시)","category":"design","categories":["design"],"title":"UI 키트 3,000종 무료 체험","body":"피그마 플러그인 지원","url":"https://example.com/?c=c_design","cpmKrw":8000,"cpcKrw":200,"surfaces":["web"]},
- {"id":"c_marketing","advertiser":"광고 대행(예시)","category":"biz.marketing","categories":["biz.marketing","writing"],"title":"소상공인 SNS 광고 첫 달 무료","body":"부산 지역 업체 우대","url":"https://example.com/?c=c_marketing","cpmKrw":7000,"cpcKrw":200,"surfaces":["web"]},
- {"id":"c_laptop","advertiser":"전자제품몰(예시)","category":"shopping","categories":["shopping"],"title":"개발자 노트북 연말 특가","body":"메모리 32GB 모델 무이자","url":"https://example.com/?c=c_laptop","cpmKrw":8000,"cpcKrw":220,"surfaces":["web"]},
- {"id":"c_general","advertiser":"잠깐(자체)","category":"general","categories":["general"],"title":"친구 초대하면 500P","body":"초대받은 친구도 500P","url":"https://example.com/?c=c_general","cpmKrw":3000,"cpcKrw":0,"surfaces":["web","cli"]},
- {"id":"c_signal_bad","advertiser":"차단 예시","category":"crypto.signal","categories":["crypto.signal"],"title":"(기본 차단되는 코인 리딩방 광고 예시)","body":"","url":"https://example.com/","cpmKrw":50000,"cpcKrw":2000,"surfaces":["web","cli"]}
+ {
+  "id": "c_busan_fe",
+  "advertiser": "부산 IT기업 A(예시)",
+  "category": "career.job",
+  "categories": [
+   "career.job",
+   "dev.frontend"
+  ],
+  "title": "부산 센텀 프론트엔드 개발자 채용",
+  "body": "React 2년 이상 · 부산 근무 · 이주 지원금",
+  "url": "https://example.com/?c=c_busan_fe",
+  "cpmKrw": 15000,
+  "cpcKrw": 500,
+  "surfaces": [
+   "web",
+   "cli"
+  ],
+  "image": "img/c_busan_fe.jpg"
+ },
+ {
+  "id": "c_busan_be",
+  "advertiser": "부산 IT기업 B(예시)",
+  "category": "career.job",
+  "categories": [
+   "career.job",
+   "dev.backend"
+  ],
+  "title": "해운 물류 플랫폼 백엔드 채용",
+  "body": "Spring·Kotlin · 문현 BIFC 근무",
+  "url": "https://example.com/?c=c_busan_be",
+  "cpmKrw": 14000,
+  "cpcKrw": 450,
+  "surfaces": [
+   "web",
+   "cli"
+  ],
+  "image": "img/c_busan_be.jpg"
+ },
+ {
+  "id": "c_cloud",
+  "advertiser": "클라우드사(예시)",
+  "category": "dev.infra",
+  "categories": [
+   "dev.infra",
+   "dev.backend"
+  ],
+  "title": "스타트업 클라우드 크레딧 100만 원",
+  "body": "가입 후 바로 쓰는 서버 크레딧",
+  "url": "https://example.com/?c=c_cloud",
+  "cpmKrw": 12000,
+  "cpcKrw": 350,
+  "surfaces": [
+   "web",
+   "cli"
+  ],
+  "image": "img/c_cloud.jpg"
+ },
+ {
+  "id": "c_gpu",
+  "advertiser": "GPU 호스팅(예시)",
+  "category": "dev.data",
+  "categories": [
+   "dev.data"
+  ],
+  "title": "H100 시간당 2,900원부터",
+  "body": "모델 학습·추론용 GPU 즉시 대여",
+  "url": "https://example.com/?c=c_gpu",
+  "cpmKrw": 13000,
+  "cpcKrw": 400,
+  "surfaces": [
+   "web",
+   "cli"
+  ],
+  "image": "img/c_gpu.jpg"
+ },
+ {
+  "id": "c_course_fe",
+  "advertiser": "개발 강의(예시)",
+  "category": "dev.frontend",
+  "categories": [
+   "dev.frontend",
+   "study.exam"
+  ],
+  "title": "Next.js 실전 강의 40% 할인",
+  "body": "이번 주까지 · 수료증 제공",
+  "url": "https://example.com/?c=c_course_fe",
+  "cpmKrw": 9000,
+  "cpcKrw": 250,
+  "surfaces": [
+   "web",
+   "cli"
+  ],
+  "image": "img/c_course_fe.jpg"
+ },
+ {
+  "id": "c_mobile",
+  "advertiser": "앱 배포 도구(예시)",
+  "category": "dev.mobile",
+  "categories": [
+   "dev.mobile"
+  ],
+  "title": "앱 테스트 기기 200종 원격 대여",
+  "body": "iOS·안드로이드 실기기 테스트",
+  "url": "https://example.com/?c=c_mobile",
+  "cpmKrw": 10000,
+  "cpcKrw": 300,
+  "surfaces": [
+   "web",
+   "cli"
+  ],
+  "image": "img/c_mobile.jpg"
+ },
+ {
+  "id": "c_web3",
+  "advertiser": "부산 블록체인 허브(예시)",
+  "category": "dev.web3",
+  "categories": [
+   "dev.web3"
+  ],
+  "title": "부산 블록체인 허브 입주 기업 모집",
+  "body": "사무 공간·멘토링·투자 연계",
+  "url": "https://example.com/?c=c_web3",
+  "cpmKrw": 8000,
+  "cpcKrw": 200,
+  "surfaces": [
+   "web",
+   "cli"
+  ],
+  "image": "img/c_web3.jpg"
+ },
+ {
+  "id": "c_resume",
+  "advertiser": "이력서 첨삭(예시)",
+  "category": "career.job",
+  "categories": [
+   "career.job",
+   "writing"
+  ],
+  "title": "현직자 이력서 첨삭 1회 무료",
+  "body": "IT·금융·공기업 현직자 연결",
+  "url": "https://example.com/?c=c_resume",
+  "cpmKrw": 11000,
+  "cpcKrw": 300,
+  "surfaces": [
+   "web"
+  ],
+  "image": "img/c_resume.jpg"
+ },
+ {
+  "id": "c_toeic",
+  "advertiser": "어학원(예시)",
+  "category": "study.exam",
+  "categories": [
+   "study.exam"
+  ],
+  "title": "토익 한 달 집중반 모집",
+  "body": "온라인 · 첫 주 무료",
+  "url": "https://example.com/?c=c_toeic",
+  "cpmKrw": 7000,
+  "cpcKrw": 180,
+  "surfaces": [
+   "web"
+  ],
+  "image": "img/c_toeic.jpg"
+ },
+ {
+  "id": "c_busan_travel",
+  "advertiser": "부산 관광(예시)",
+  "category": "travel",
+  "categories": [
+   "travel"
+  ],
+  "title": "부산 겨울 여행 숙박 20% 할인",
+  "body": "해운대·기장 제휴 숙소",
+  "url": "https://example.com/?c=c_busan_travel",
+  "cpmKrw": 9000,
+  "cpcKrw": 250,
+  "surfaces": [
+   "web"
+  ],
+  "image": "img/c_busan_travel.jpg"
+ },
+ {
+  "id": "c_youth",
+  "advertiser": "부산시 청년정책(예시)",
+  "category": "general",
+  "categories": [
+   "general",
+   "career.job"
+  ],
+  "title": "부산 청년 월세 지원 신청 중",
+  "body": "만 19~34세 · 최대 월 20만 원",
+  "url": "https://example.com/?c=c_youth",
+  "cpmKrw": 6000,
+  "cpcKrw": 150,
+  "surfaces": [
+   "web",
+   "cli"
+  ],
+  "image": "img/c_youth.jpg"
+ },
+ {
+  "id": "c_tax",
+  "advertiser": "세무 앱(예시)",
+  "category": "biz.finance",
+  "categories": [
+   "biz.finance"
+  ],
+  "title": "프리랜서 종합소득세 자동 신고",
+  "body": "평균 환급액 확인 무료",
+  "url": "https://example.com/?c=c_tax",
+  "cpmKrw": 10000,
+  "cpcKrw": 300,
+  "surfaces": [
+   "web"
+  ],
+  "image": "img/c_tax.jpg"
+ },
+ {
+  "id": "c_design",
+  "advertiser": "디자인 도구(예시)",
+  "category": "design",
+  "categories": [
+   "design"
+  ],
+  "title": "UI 키트 3,000종 무료 체험",
+  "body": "피그마 플러그인 지원",
+  "url": "https://example.com/?c=c_design",
+  "cpmKrw": 8000,
+  "cpcKrw": 200,
+  "surfaces": [
+   "web"
+  ],
+  "image": "img/c_design.jpg"
+ },
+ {
+  "id": "c_marketing",
+  "advertiser": "광고 대행(예시)",
+  "category": "biz.marketing",
+  "categories": [
+   "biz.marketing",
+   "writing"
+  ],
+  "title": "소상공인 SNS 광고 첫 달 무료",
+  "body": "부산 지역 업체 우대",
+  "url": "https://example.com/?c=c_marketing",
+  "cpmKrw": 7000,
+  "cpcKrw": 200,
+  "surfaces": [
+   "web"
+  ],
+  "image": "img/c_marketing.jpg"
+ },
+ {
+  "id": "c_laptop",
+  "advertiser": "전자제품몰(예시)",
+  "category": "shopping",
+  "categories": [
+   "shopping"
+  ],
+  "title": "개발자 노트북 연말 특가",
+  "body": "메모리 32GB 모델 무이자",
+  "url": "https://example.com/?c=c_laptop",
+  "cpmKrw": 8000,
+  "cpcKrw": 220,
+  "surfaces": [
+   "web"
+  ],
+  "image": "img/c_laptop.jpg"
+ },
+ {
+  "id": "c_general",
+  "advertiser": "잠깐(자체)",
+  "category": "general",
+  "categories": [
+   "general"
+  ],
+  "title": "친구 초대하면 500P",
+  "body": "초대받은 친구도 500P",
+  "url": "https://example.com/?c=c_general",
+  "cpmKrw": 3000,
+  "cpcKrw": 0,
+  "surfaces": [
+   "web",
+   "cli"
+  ],
+  "image": "img/c_general.jpg"
+ },
+ {
+  "id": "c_signal_bad",
+  "advertiser": "차단 예시",
+  "category": "crypto.signal",
+  "categories": [
+   "crypto.signal"
+  ],
+  "title": "(기본 차단되는 코인 리딩방 광고 예시)",
+  "body": "",
+  "url": "https://example.com/",
+  "cpmKrw": 50000,
+  "cpcKrw": 2000,
+  "surfaces": [
+   "web",
+   "cli"
+  ]
+ }
 ]

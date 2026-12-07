@@ -407,8 +407,8 @@ cd solana && node verify.mjs <메모_서명>
 | --- | --- | --- |
 | 공개 저장소 | `https://github.com/Dayy9984/busan_blockchain` | 제출용 공개 저장소 |
 | 프로젝트 소개서 / 발표 덱 | `[제출 링크 입력 예정]` | 저장소 내 `docs/잠깐_프로젝트소개서.pdf`, `docs/deck/deck.pdf` |
-| 3분 데모 영상 | `[제출 링크 입력 예정]` | 저장소 내 `docs/video/demo.mp4` |
-| 피칭 영상 | `[제출 링크 입력 예정]` | 저장소 내 `docs/video/pitch.mp4` |
+| 3분 데모 영상 | https://youtu.be/kBn0DH7jRfk | YouTube 일부 공개(링크 공개). 길이 1분 42초 |
+| 피칭 영상 | https://youtu.be/dK9ohY6QUE4 | YouTube 일부 공개(링크 공개). 길이 2분 15초 |
 | 솔라나 탐색기 (devnet) | `[devnet 배포·실행 후 링크 입력 예정]` | 현재 로컬 검증기(`127.0.0.1:18899`) 서명만 확인됨 |
 
 ---

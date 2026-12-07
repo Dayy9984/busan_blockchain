@@ -405,7 +405,7 @@ cd solana && node verify.mjs <메모_서명>
 
 | 항목 | 링크 / 위치 | 상태 |
 | --- | --- | --- |
-| 공개 저장소 | `https://github.com/OpenScoutAI/busan_blockchain` | `docs/deck/index.html` 기재 주소 (공개·최신 반영 여부 별도 확인 필요) |
+| 공개 저장소 | `https://github.com/Dayy9984/busan_blockchain` | `docs/deck/index.html` 기재 주소 (공개·최신 반영 여부 별도 확인 필요) |
 | 프로젝트 소개서 / 발표 덱 | `[제출 링크 입력 예정]` | 저장소 내 `docs/잠깐_프로젝트소개서.pdf`, `docs/deck/deck.pdf` |
 | 3분 데모 영상 | `[제출 링크 입력 예정]` | 저장소 내 `docs/video/demo.mp4` |
 | 피칭 영상 | `[제출 링크 입력 예정]` | 저장소 내 `docs/video/pitch.mp4` |

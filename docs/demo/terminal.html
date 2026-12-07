@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><style>
+body{margin:0;background:#ECEFF4;font-family:'Pretendard Variable',Pretendard,sans-serif}
+.win{position:absolute;left:60px;top:50px;width:1480px;height:800px;background:#16202D;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden}
+.bar{height:40px;background:#2F3A4B;display:flex;align-items:center;padding:0 16px;gap:8px;color:#C9D0DA;font:600 15px sans-serif}
+.dot{width:12px;height:12px;border-radius:6px;background:#8D99AB}
+pre{margin:0;padding:24px 28px;color:#E6EAF0;font:22px/1.6 'SF Mono',Menlo,monospace;white-space:pre-wrap}
+.status{position:absolute;left:0;right:0;bottom:0;padding:14px 28px;background:#0E1520;color:#E6EAF0;font:22px 'SF Mono',Menlo,monospace;border-top:1px solid #2F3A4B}
+.c2{opacity:.6}.c32{color:#7EE2A8}.c33{color:#F5C451}.c36{color:#7FB2FF;text-decoration:underline}
+.cap{position:absolute;left:60px;top:862px;color:#4F5B6E;font:600 18px sans-serif}
+</style><div class="win"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>&nbsp; Claude Code · ~/projects/web</div><pre id="t"></pre><div class="status" id="s"></div></div>
+<div class="cap">Claude Code 공식 statusLine 설정으로 표시 · jamkkan demo 실행 화면</div>
+<script>
+const L=["[시연] 프롬프트 제출. 원문은 저장하지 않습니다.", "[시연] 분류: 프론트엔드", "<span class=\"c33\">[광고]</span> 부산 IT기업 A(예시) · 부산 센텀 프론트엔드 개발자 채용 <span class=\"c2\">→</span> <span class=\"c36\">jamkkan open</span> <span class=\"c2\">·</span> <span class=\"c32\">오늘 0P</span>", "<span class=\"c33\">[광고]</span> 부산 IT기업 A(예시) · 부산 센텀 프론트엔드 개발자 채용 <span class=\"c2\">→</span> <span class=\"c36\">jamkkan open</span> <span class=\"c2\">·</span> <span class=\"c32\">오늘 0P</span>", "<span class=\"c33\">[광고]</span> 부산 IT기업 A(예시) · 부산 센텀 프론트엔드 개발자 채용 <span class=\"c2\">→</span> <span class=\"c36\">jamkkan open</span> <span class=\"c2\">·</span> <span class=\"c32\">오늘 0P</span>", "<span class=\"c33\">[광고]</span> 부산 IT기업 A(예시) · 부산 센텀 프론트엔드 개발자 채용 <span class=\"c2\">→</span> <span class=\"c36\">jamkkan open</span> <span class=\"c2\">·</span> <span class=\"c32\">오늘 0P</span>", "<span class=\"c2\">잠깐</span> <span class=\"c2\">·</span> <span class=\"c32\">오늘 9P</span>", "[시연] 응답 종료. 노출 9P", "[시연] 오늘 9P · 누적 9P"];const t=document.getElementById('t'),s=document.getElementById('s');
+const steps=[];let ms=0;const add=(d,f)=>{ms+=d;steps.push([ms,f])};
+const type=(str)=>{for(const ch of str)add(45,()=>t.innerHTML+=ch)};
+add(600,()=>{});type('> React 컴포넌트를 tailwind로 리팩터링해줘');add(500,()=>t.innerHTML+='\n\n');
+const info=L.filter(l=>l.startsWith('[시연]')),stat=L.filter(l=>!l.startsWith('[시연]'));
+add(300,()=>t.innerHTML+=info[0]+'\n');add(700,()=>t.innerHTML+=info[1]+'\n\n● 생각 중…\n');
+stat.slice(0,-1).forEach((l,i)=>add(i?1500:400,()=>s.innerHTML=l));
+add(1500,()=>{s.innerHTML=stat[stat.length-1];t.innerHTML+='\n'+info[2]+'\n'+info[3]+'\n'});
+steps.forEach(([at,f])=>setTimeout(f,at));window.__done=ms+2500;
+</script>

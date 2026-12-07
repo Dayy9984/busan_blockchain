@@ -1,0 +1,23 @@
+# 정산 키
+solana/.keys/
+
+# 서버 장부
+server/data/*
+!server/data/.gitkeep
+server/data/*.tmp
+
+node_modules/
+solana/target/
+*.sqlite
+*.sqlite-journal
+.env
+*.env
+node_modules/
+logs/
+.keys/
+*.mp3
+*.wav
+docs/video/
+docs/deck/png/
+docs/deck/hi/
+*.mp4

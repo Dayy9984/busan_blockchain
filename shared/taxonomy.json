@@ -1,0 +1,22 @@
+[
+ {"code":"dev.frontend","name":"프론트엔드","kw":["react","next.js","nextjs","css","tailwind","컴포넌트","vue","svelte","프론트","html","typescript"]},
+ {"code":"dev.backend","name":"백엔드","kw":["api","server","서버","express","fastapi","spring","django","db","데이터베이스","sql","postgres","백엔드"]},
+ {"code":"dev.infra","name":"인프라·클라우드","kw":["docker","kubernetes","k8s","aws","gcp","azure","배포","ci","terraform","nginx","클라우드"]},
+ {"code":"dev.data","name":"데이터·AI","kw":["pandas","pytorch","tensorflow","llm","모델","학습","데이터","머신러닝","rag","embedding"]},
+ {"code":"dev.mobile","name":"모바일","kw":["ios","android","swift","kotlin","flutter","react native","앱 개발","모바일"]},
+ {"code":"dev.web3","name":"블록체인","kw":["solana","anchor","지갑","wallet","스마트컨트랙트","smart contract","블록체인","토큰","rust"]},
+ {"code":"career.job","name":"취업·이직","kw":["이력서","자기소개서","자소서","면접","채용","이직","resume","interview","포트폴리오","연봉"]},
+ {"code":"study.exam","name":"공부·시험","kw":["토익","시험","요약","과제","논문","강의","공부","수능","자격증"]},
+ {"code":"travel","name":"여행","kw":["여행","항공","호텔","숙소","일정","부산","제주","관광","비행기","travel"]},
+ {"code":"biz.marketing","name":"마케팅","kw":["마케팅","광고","카피","seo","브랜딩","인스타","콘텐츠","sns"]},
+ {"code":"biz.finance","name":"재무·세금","kw":["세금","회계","엑셀","연말정산","부가세","재무","예산","투자"]},
+ {"code":"life.food","name":"음식·요리","kw":["레시피","맛집","요리","식단","음식","밀키트"]},
+ {"code":"life.health","name":"건강·운동","kw":["운동","다이어트","수면","헬스","건강","스트레칭"]},
+ {"code":"shopping","name":"쇼핑","kw":["추천","비교","가격","구매","최저가","노트북","선물"]},
+ {"code":"writing","name":"글쓰기","kw":["블로그","보고서","번역","이메일","문장","글쓰기","기획서"]},
+ {"code":"design","name":"디자인","kw":["figma","피그마","로고","ui","ux","디자인","폰트"]},
+ {"code":"legal","name":"법률","kw":["계약서","법률","소송","약관","법"]},
+ {"code":"edu.kids","name":"육아·교육","kw":["아이","육아","초등","유치원","학원"]},
+ {"code":"game","name":"게임","kw":["게임","스팀","롤","배그","닌텐도"]},
+ {"code":"general","name":"일반","kw":[]}
+]

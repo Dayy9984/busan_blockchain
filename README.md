@@ -208,9 +208,11 @@ AI에게 질문을 보내거나 에이전트에게 작업을 시킨 뒤, 사용�
 
 ---
 
-## 테스트넷(로컬 검증기)에서 검증한 것
+## 테스트넷에서 검증한 것
 
-> **확인 사항**: 아래 기록은 모두 **로컬 솔라나 검증기(`http://127.0.0.1:18899`)**에서 실행해 `solana/E2E_RESULT.md`와 `solana/LOCALNET_FLOW.md`에 남긴 결과입니다. 공개 `devnet`이나 `mainnet` 배포·실행 서명은 현재 문서에 확인된 기록이 없습니다. 로컬 탐색기 링크(`?cluster=custom&customUrl=http%3A%2F%2F127.0.0.1%3A18899`)는 해당 원장을 띄운 로컬 브라우저에서만 조회됩니다.
+> **devnet(2026-12-11)**: 프로그램을 공개 devnet에 실제 배포하고 정산 기록·수수료 대납 청구·거버넌스 제안/투표/실행까지 모두 실제 거래로 확인했습니다. 전체 서명과 탐색기 링크는 `solana/DEVNET_RESULT.md`에 있습니다.
+>
+> **로컬 검증기**: 아래 기록은 **로컬 솔라나 검증기(`http://127.0.0.1:18899`)**에서 실행해 `solana/E2E_RESULT.md`와 `solana/LOCALNET_FLOW.md`에 남긴 결과입니다. 로컬 탐색기 링크(`?cluster=custom&customUrl=http%3A%2F%2F127.0.0.1%3A18899`)는 해당 원장을 띄운 로컬 브라우저에서만 조회됩니다.
 
 ### 1. 전체 E2E 검증 (`solana/E2E_RESULT.md`)
 
@@ -409,7 +411,7 @@ cd solana && node verify.mjs <메모_서명>
 | 프로젝트 소개서 / 발표 덱 | `[제출 링크 입력 예정]` | 저장소 내 `docs/잠깐_프로젝트소개서.pdf`, `docs/deck/deck.pdf` |
 | 3분 데모 영상 | `[제출 링크 입력 예정]` | 저장소 내 `docs/video/demo.mp4` |
 | 피칭 영상 | `[제출 링크 입력 예정]` | 저장소 내 `docs/video/pitch.mp4` |
-| 솔라나 탐색기 (devnet) | `[devnet 배포·실행 후 링크 입력 예정]` | 현재 로컬 검증기(`127.0.0.1:18899`) 서명만 확인됨 |
+| 솔라나 탐색기 (devnet) | [프로그램](https://explorer.solana.com/address/SiWizdaPYwPQo1Z4EcocScrsJAD7mTSCSLSpSvcFqxA?cluster=devnet) · [대납 청구 거래](https://explorer.solana.com/tx/4MdMijcF3smDvfur5kGfDB2AnnHKzFtA4pWjJ9LQJPEBNyNTzxMm7Pk1jUxaY6gaDfzogMWAyWMTZTwnKCiWGC5E?cluster=devnet) · [거버넌스 실행](https://explorer.solana.com/tx/4v6p7wUJptR4ZWdpaBTsodWEyHPmNwHnu63qXRJirpjHzdtuxhGdexmNGfLSpNPLacNJbyzPfZADyqCCwPvyCrw9?cluster=devnet) | devnet 실배포·실행 확인 (`solana/DEVNET_RESULT.md`) |
 
 ---
 

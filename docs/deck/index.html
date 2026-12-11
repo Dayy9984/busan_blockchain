@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>잠깐 · AI 대기 시간 광고 네트워크</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <style>
   /* ===== 아이소 플랫폼 토큰 ===== */
   :root {
@@ -20,9 +20,9 @@
     --c-top:   #4C7BEA;  --c-left: #2E58BD;  --c-right: #1D3B8A;
     --c-ink:   #23469C;
     --plane:   rgba(76,123,234,.12);
-    --mono: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --mono: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     --body-top: 29cqh; --body-bot: 11cqh;
-    --sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --sans: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: var(--bg); overflow: hidden; }
@@ -231,7 +231,7 @@
     </dl>
   </div>
   <!-- 표지 장면: 투영 X = 448 + (x − y) × 0.866 × 36, Y = 280 + (x + y) × 0.5 × 36 − z × 36 (u = 36, 바닥 14 × 14단위) -->
-  <svg class="cover-scene" id="sc-cover" data-fig viewBox="0 0 896 900" aria-label="AI 도구 7곳이 4개 층 정산 플랫폼 하나로 모이는 아이소 장면"></svg>
+  <svg class="cover-scene" id="sc-cover" data-fig viewBox="0 0 896 900" aria-label="여러 AI 도구의 대기 시간이 정산 플랫폼 하나로 모이는 아이소 장면"></svg>
 </section>
 
 
@@ -301,7 +301,7 @@
       </ul>
     </div>
   </div>
-  <div class="foot"><div class="source"><b>주:</b> 2025·2026년은 추정치이며 첫 목표 0.1%는 팀 가정임. SAM은 기존 매체 분류에 없는 신규 지면이라 별도 추정치를 두지 않음. <b>출처:</b> 한국방송광고진흥공사 「방송통신광고비조사」, 아이지에이웍스 모바일인덱스(2026.10), OpenAI 보도자료(Pro 구독 5위권)</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
+  <div class="foot"><div class="source"><b>주:</b> 2025·2026년은 추정치이며 첫 목표 0.1%는 팀 가정임. SAM은 기존 매체 분류에 없는 신규 지면이라 별도 추정치를 두지 않음. <b>출처:</b> 한국방송광고진흥공사, 아이지에이웍스 모바일인덱스(2026.10), OpenAI(Pro 구독 5위권)</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
 </section>
 
 <!-- ===================== 07 포인트 분배 ===================== -->
@@ -331,7 +331,7 @@
 </ul>
     </div>
   </div>
-  <div class="foot"><div class="source"><b>주:</b> ARPU는 하루 15회 노출(월 450회 × 10원)과 클릭률 2%(월 9회 × 400원) 기준, CAC·LTV는 팀 가정치임. <b></b>검증·서버 비용 0.8천 원(800원)은 팀 추정치이며, 해외 사용자는 같은 비율로 USDC 지급 예정. <b>출처:</b> 잠깐 정산 규칙(SPEC.md)</div></div>
+  <div class="foot"><div class="source"><b>주:</b> ARPU는 하루 15회 노출(월 450회 × 10원)과 클릭률 2%(월 9회 × 400원) 기준, CAC·LTV는 팀 가정치임. 검증·서버 비용 0.8천 원(800원)은 팀 추정치이며, 해외 사용자는 같은 비율로 USDC 지급 예정. <b>출처:</b> 잠깐 정산 규칙(SPEC.md)</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
 </section>
 
 <!-- ===================== 04 ChatGPT 광고와 비교 ===================== -->
@@ -440,7 +440,7 @@
       </ul>
     </div>
   </div>
-  <div class="foot"><div class="source"><b>주:</b> L1~L3은 크롬 확장과 Claude Code 훅 안에서 실행되고 L4만 네트워크를 씀. 광고 이미지는 서비스 워커가 미리 받아 Shadow DOM에 넣어 호스트 CSP와 충돌하지 않음. 온체인에는 캠페인 예치·정산 루트·분배 비율·투표 4종만 기록함. <b>출처:</b> 잠깐 MVP 설계(SPEC.md), 공개 저장소 코드</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
+  <div class="foot"><div class="source"><b>주:</b> L1~L3은 기기 안에서 실행되고 L4만 네트워크를 씀. 온체인에는 캠페인 예치·정산 루트·분배 비율·투표 4종만 기록함. <b>출처:</b> 잠깐 MVP 설계(SPEC.md), 공개 저장소 코드</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
 </section>
 
 <!-- ===================== 기술2: 솔라나 정산·거버넌스 ===================== -->
@@ -474,7 +474,7 @@
       </ul>
     </div>
   </div>
-  <div class="foot"><div class="source"><b>주:</b> 국내 광고주는 원화로 결제하고 에스크로에 대응 예치금이 잠김. 머클 루트는 사후 위변조를 막고, 최초 집계 기만은 사용자 기기 로컬 로그와의 분산 감사로 대응함. 명령 9개는 initialize, init_founder, sponsor_member, create_campaign, post_epoch, claim, propose, vote, execute. <b>출처:</b> 잠깐 솔라나 프로그램 소스, docs/TECH.md</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
+  <div class="foot"><div class="source"><b>주:</b> 국내 광고주는 원화로 결제하고 에스크로에 대응 예치금이 잠김. 머클 루트는 사후 위변조를 막고, 최초 집계 기만은 사용자 기기 로컬 로그와의 분산 감사로 대응함. 온체인 명령은 9개. <b>출처:</b> 잠깐 솔라나 프로그램 소스, docs/TECH.md</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
 </section>
 
 
@@ -640,7 +640,7 @@ var DATA = {
     var tp = P(S.x + S.a, S.y, (S.layers - 1) * S.pitch + S.thick);
     elTag(g, tp[0], tp[1], D.el, 44, 1);
     text(g, 40, 840, figNo(svg), 'lb-m');
-    text(g, 120, 840, 'AI 도구 7곳의 대기 시간이 정산 플랫폼 하나로 모임 (개념 표시)', 'lb-s');
+    text(g, 120, 840, '여러 AI 도구의 대기 시간이 정산 플랫폼 하나로 모임 (개념 표시)', 'lb-s');
   })();
 
   /* ----- 시장성: 세로 막대(평면) ----- */

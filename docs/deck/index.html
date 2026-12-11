@@ -223,38 +223,24 @@
     <div class="lockup"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 21,7 12,12 3,7" fill="#4C7BEA"/><polygon points="3,7 12,12 12,22 3,17" fill="#2E58BD"/><polygon points="21,7 12,12 12,22 21,17" fill="#1D3B8A"/></svg>JAMKKAN · 잠깐</div>
     <div class="cover-k">BUSAN BLOCKCHAIN HACKATHON 2026 · TRACK 02 SOLANA VENTURE</div>
     <h1>AI 대기 시간<br>광고 네트워크</h1>
-    <p class="sub" data-hd="sub">AI가 답을 쓰는 동안만 맥락 광고를 띄우고, 광고비 60%를 사용자 포인트로 돌려주는 솔라나 정산 네트워크임</p>
+    <p class="sub" data-hd="sub">AI가 답을 쓰는 동안만 맥락 광고를 띄우고, 광고비 60%를 사용자 포인트로 돌려주는 솔라나 정산 네트워크. 국내는 원화 포인트, 해외는 USDC로 정산함</p>
     <dl class="meta">
       <div><dt>수신</dt><dd>부산 블록체인 해커톤 심사위원</dd></div>
-      <div><dt>일자</dt><dd>2026.12.09</dd></div>
-      <div><dt>버전</dt><dd>MVP v0.1</dd></div>
+      <div><dt>일자</dt><dd>2026.12.15 데모데이</dd></div>
+      <div><dt>버전</dt><dd>MVP v0.2</dd></div>
     </dl>
   </div>
   <!-- 표지 장면: 투영 X = 448 + (x − y) × 0.866 × 36, Y = 280 + (x + y) × 0.5 × 36 − z × 36 (u = 36, 바닥 14 × 14단위) -->
-  <svg class="cover-scene" id="sc-cover" data-fig viewBox="0 0 896 900" aria-label="AI 도구 9곳이 4개 층 정산 플랫폼 하나로 모이는 아이소 장면"></svg>
+  <svg class="cover-scene" id="sc-cover" data-fig viewBox="0 0 896 900" aria-label="AI 도구 7곳이 4개 층 정산 플랫폼 하나로 모이는 아이소 장면"></svg>
 </section>
 
-<!-- ===================== 02 요약 ===================== -->
-<section class="slide" data-id="summary" data-hd-nosub>
-  <div class="top"><div class="kicker" data-k="요약 / EXECUTIVE SUMMARY"></div></div>
-  <div class="head">
-    <h2 data-hd="title">AI 대기 시간을 광고 지면으로 바꾸고 광고비 60%를 사용자에게 돌려줌</h2>
-  </div>
-  <ol class="ledger" data-hd="body">
-    <li><span class="lc"><svg viewBox="0 0 24 24" class="cube-n"></svg>01</span><span class="ln">문제와 해결</span><span class="lt">AI가 답을 쓰는 동안 사용자는 기다리기만 함. 그 시간에만 사이드 패널 광고를 띄우고 5초 뒤 포인트를 줌</span><span class="lk">하루 48분<small>에이전트 쓰는 개발자 대기 (팀 추정)</small></span><span class="lp" data-ref="load,solve"></span></li>
-    <li><span class="lc"><svg viewBox="0 0 24 24" class="cube-n"></svg>02</span><span class="ln">시장성과 사업모델</span><span class="lt">국내 온라인 광고 11.5조 원 시장에서 광고비 60%를 사용자, 20%를 광고 자리 제공자, 20%를 운영에 나눔</span><span class="lk">11.5조 원<small>2026E 국내 온라인 광고비</small></span><span class="lp" data-ref="market,vs"></span></li>
-    <li><span class="lc"><svg viewBox="0 0 24 24" class="cube-w"></svg>03</span><span class="ln">기술과 개인정보</span><span class="lt">광고주·정산·사용자·멤버 지갑이 각자 거래에 서명함. 대화 내용은 기기 밖으로 나가지 않음</span><span class="lk">0자<small>기기 밖으로 나가는 프롬프트</small></span><span class="lp" data-ref="tx,sec"></span></li>
-    <li class="key"><span class="lc"><svg viewBox="0 0 24 24" class="cube-c"></svg>04</span><span class="ln">거버넌스와 확장</span><span class="lt">분배 비율은 세 그룹 모두 과반이어야 바뀜. 웹 3곳과 CLI에서 시작해 해외 USDC 지급으로 넓힘</span><span class="lk">3그룹 과반<small>분배 비율 변경 조건</small></span><span class="lp" data-ref="gov,plan"></span></li>
-  </ol>
-  <div class="foot"><div class="source"><b>출처:</b> 잠깐 MVP 설계, OpenAI 「Testing ads in ChatGPT」(2026.08.11 갱신), 팀 추정</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
-</section>
 
 <!-- ===================== 03 대기 시간 ===================== -->
 <section class="slide" data-id="load">
   <div class="top"><div class="kicker" data-k="문제 / WAITING TIME"></div></div>
   <div class="head">
-    <h2 data-hd="title">에이전트를 쓰는 개발자는 하루 48분을 AI 응답 대기로 보냄</h2>
-    <p class="sub" data-hd="sub">사용 유형별 하루 AI 응답 대기 시간(분, 팀 가정 기준)</p>
+    <h2 data-hd="title">AI가 스스로 생각하고 실행하는 시대, 대기 시간은 느는데 보상은 0원임</h2>
+    <p class="sub" data-hd="sub">추론·에이전트형 AI 확산으로 1회 대기가 수 초에서 수 분으로 늘어남. 사용 유형별 하루 대기 시간 추정(분, 팀 가정)</p>
   </div>
   <div class="stage" data-hd="body">
     <!-- 아이소 막대: X = 130 + (x − y) × 0.866 × 40, Y = 470 + (x + y) × 0.5 × 40 − z × 40. 막대 i: x = k·i, y = −k·i, k = 9.2 ÷ (n − 1), 높이 z = 분 ÷ per, per = 최댓값 ÷ 8.23 -->
@@ -262,7 +248,7 @@
     <div class="panel">
       <div class="pq">하루 대기 (개발자, CLI 에이전트)</div>
       <div class="big">48<small>분</small></div>
-      <p class="pn">하루 지시 40회와 응답 1회 평균 72초로 계산함. 이 시간 동안 사용자는 화면 앞에서 결과를 기다림</p>
+      <p class="pn">추론 모델과 자율 에이전트로 갈수록 1회 작업 대기 시간이 길어짐. 이 시간 동안 사용자는 화면 앞에 있지만, 그 집중 시간은 전혀 수익화되지 않음</p>
       <div class="rule"></div>
       <ul class="rows">
         <li><span>가벼운 사용</span><span>8회 × 30초</span></li>
@@ -273,7 +259,7 @@
       </ul>
     </div>
   </div>
-  <div class="foot"><div class="source"><b>주:</b> 하루 사용 횟수와 응답 1회 대기 시간은 팀 가정치이며 MVP 단계에서 실측할 예정임. 막대 높이는 값에 비례. <b>출처:</b> 팀 추정</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
+  <div class="foot"><div class="source"><b>주:</b> 횟수와 1회 대기 시간은 팀 가정치이며 파일럿에서 실측함. 추론형 모델 확산 흐름은 OpenAI o1 계열과 각사 에이전트 공개 자료 참고. 막대 높이는 값에 비례. <b>출처:</b> 팀 추정</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
 </section>
 
 <!-- ===================== 해결: 시연 흐름 ===================== -->
@@ -285,9 +271,9 @@
   </div>
   <div class="stage" data-hd="body">
     <div class="flow3">
-      <figure class="key"><span class="fc">S1 · Gemini 실제 사용</span><span class="ft">생각하는 동안 화면에 잠깐 광고</span><img src="img/flow1.png" alt=""><span class="fd">React 질문을 프론트엔드 주제로 기기 안에서 판단하고 부산 채용 광고를 띄움. 5초 뒤 9P 적립</span></figure>
-      <figure><span class="fc">S2 · Claude 실제 사용</span><span class="ft">주제가 바뀌면 광고도 바뀜</span><img src="img/flow2.png" alt=""><span class="fd">이력서 질문은 취업 주제로 분류되어 채용 광고가 뜸. 답이 끝나면 카드가 사라짐</span></figure>
-      <figure><span class="fc">S3 · 적립과 청구</span><span class="ft">5초 노출 후 포인트, 지갑으로 청구</span><img src="img/flow3.png" alt="" style="object-position: center bottom; object-fit: cover"><span class="fd">두 노출이 정산되어 솔라나 테스트넷에 기록되고, 사용자가 개인 지갑으로 17.4P 청구에 서명함</span></figure>
+      <figure class="key"><span class="fc">S1 · Gemini 실제 사용</span><span class="ft">생각하는 동안 화면에 잠깐 광고</span><img src="img/flow1.png" alt=""><span class="fd">기기 안에서 React 질문을 프론트엔드 주제로 분류하고 부산 채용 광고를 띄움. 5초 뒤 6P 적립됨</span></figure>
+      <figure><span class="fc">S2 · Claude 실제 사용</span><span class="ft">주제가 바뀌면 광고도 바뀜</span><img src="img/flow2.png" alt=""><span class="fd">이력서 질문은 취업 주제로 분류되어 채용 광고가 뜸. 답변이 끝나면 카드가 사라짐</span></figure>
+      <figure><span class="fc">S3 · 적립과 청구</span><span class="ft">5초 노출 후 포인트를 지갑으로 청구</span><img src="img/flow3.png" alt="" style="object-position: center bottom; object-fit: cover"><span class="fd">두 노출이 정산되어 솔라나 테스트넷에 기록되고, 사용자가 개인 지갑으로 청구에 서명함(수수료는 운영사가 대납)</span></figure>
     </div>
   </div>
   <div class="foot"><div class="source"><b>주:</b> 대화 목록이 보이는 사이드바는 잘라냄. <b>출처:</b> 잠깐 크롬 확장 실사용 녹화(Gemini·Claude 로그인 계정, 로컬 솔라나 테스트넷)</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
@@ -297,32 +283,32 @@
 <section class="slide" data-id="market">
   <div class="top"><div class="kicker" data-k="시장성 / MARKET"></div></div>
   <div class="head">
-    <h2 data-hd="title">국내 온라인 광고는 2026년 11.5조 원이고 매년 7% 안팎 커짐</h2>
-    <p class="sub" data-hd="sub">연도별 국내 온라인 광고비(조 원, 2022~2026년E)</p>
+    <h2 data-hd="title">11.5조 원 광고 시장에서 AI 사용자 맥락 광고라는 새 지면을 엶</h2>
+    <p class="sub" data-hd="sub">TAM → SAM → SOM 단계별 시장과 연도별 국내 온라인 광고비(조 원, 2022~2026E)</p>
   </div>
   <div class="stage" data-hd="body">
     <svg id="sc-market" viewBox="0 0 944 540" style="left:0; width:59cqw; height:60cqh" aria-label="연도별 국내 온라인 광고비 막대"></svg>
     <div class="panel">
       <div class="pq">국내 ChatGPT 모바일 앱 월간 이용자</div>
       <div class="big">1,876<small>만 명</small></div>
-      <p class="pn">2026년 10월 기준이며 1년 전보다 43.8% 늘어남. 한국은 ChatGPT Pro 구독자 수 세계 5위권임</p>
+      <p class="pn">2026년 10월 기준, 1년 전보다 43.8% 늘어남. 한국은 ChatGPT Pro 구독자 수 세계 5위권임. AI 이용자는 늘어나지만 그 대기 시간에 닿는 광고 지면은 없음</p>
       <div class="rule"></div>
       <ul class="rows">
-        <li><span>온라인 광고비 (2026E)</span><span>11조 4,945억 원</span></li>
-        <li><span>그중 모바일</span><span>8조 9,662억 원</span></li>
-        <li><span>ChatGPT 광고 한국 출시</span><span>2026.08</span></li>
-        <li class="key"><span>첫 목표: 온라인 광고의 0.1%</span><span>연 115억 원</span></li>
+        <li><span>TAM · 국내 온라인 광고 (2026E)</span><span>11.5조 원</span></li>
+        <li><span>SAM · 국내 AI 이용자 맥락 광고</span><span>개척 시장</span></li>
+        <li><span>SOM · 초기: 개발자 채용·SaaS</span><span>부산 파일럿 5곳</span></li>
+        <li class="key"><span>첫 목표: 온라인 광고의 0.1%</span><span>연 115억 원 (팀 가정)</span></li>
       </ul>
     </div>
   </div>
-  <div class="foot"><div class="source"><b>주:</b> 2025·2026년은 추정치. 첫 목표 0.1%는 팀 가정. <b>출처:</b> 한국방송광고진흥공사 「2025 방송통신광고비조사」, 아이지에이웍스 모바일인덱스(2026.10), OpenAI 「ChatGPT 2026 리뷰」(2026.11.30 보도)</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
+  <div class="foot"><div class="source"><b>주:</b> 2025·2026년은 추정치이며 첫 목표 0.1%는 팀 가정임. SAM은 기존 매체 분류에 없는 신규 지면이라 별도 추정치를 두지 않음. <b>출처:</b> 한국방송광고진흥공사 「방송통신광고비조사」, 아이지에이웍스 모바일인덱스(2026.10), OpenAI 보도자료(Pro 구독 5위권)</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
 </section>
 
 <!-- ===================== 07 포인트 분배 ===================== -->
 <section class="slide" data-id="point">
   <div class="top"><div class="kicker" data-k="사업모델 / BUSINESS MODEL"></div></div>
   <div class="head">
-    <h2 data-hd="title">CPM 1만 원 광고 1,000회 중 6,000원이 사용자 포인트로 감</h2>
+    <h2 data-hd="title">광고비의 60%가 사용자에게 가고, 1인당 월 매출은 8,100원임</h2>
     <p class="sub" data-hd="sub">광고비 1만 원(노출 1,000회)의 분배 흐름(천 원, 1P = 1원)</p>
   </div>
   <div class="stage" data-hd="body">
@@ -331,152 +317,173 @@
     <div class="panel">
       <div class="pq">노출 1회당 사용자 적립</div>
       <div class="big">6<small>P</small></div>
-      <p class="pn">5초 이상 보인 노출만 인정함. 국내 사용자는 포인트로 받고 코인은 지급하지 않음</p>
+      <p class="pn">5초 이상 보인 노출만 인정함. 국내에는 원화 포인트만 지급하고 코인은 지급하지 않음</p>
       <div class="rule"></div>
       <ul class="rows">
         <li><span>노출 1회 광고비 (CPM 1만 원)</span><span>10원</span></li>
-        <li><span>클릭 1회 (CPC 400원)</span><span>240P</span></li>
+        <li><span>클릭 1회 적립 (CPC 400원)</span><span>240P</span></li>
         <li><span>1인 하루 적립 상한</span><span>300P</span></li>
-        <li class="key"><span>교환 시작 (기프티콘, AI 구독료)</span><span>5,000P</span></li>
-      </ul>
+        <li class="key"><span>교환 기준 (기프티콘·AI 구독료)</span><span>5,000P</span></li>
+              <li><span>1인당 월 광고 매출 (ARPU)</span><span>8,100원</span></li>
+        <li><span>운영 몫 20% (월)</span><span>1,620원</span></li>
+        <li><span>획득 비용 회수 (CAC 2,800원)</span><span>약 3개월</span></li>
+        <li class="key"><span>1년 LTV / CAC</span><span>약 4배</span></li>
+</ul>
     </div>
   </div>
-  <div class="foot"><div class="source"><b>주:</b> 검증·서버 비용 0.8천 원은 팀 추정. 해외 사용자는 같은 비율로 USDC 지급 예정. <b>출처:</b> 잠깐 정산 규칙(SPEC.md)</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
+  <div class="foot"><div class="source"><b>주:</b> ARPU는 하루 15회 노출(월 450회 × 10원)과 클릭률 2%(월 9회 × 400원) 기준, CAC·LTV는 팀 가정치임. <b></b>검증·서버 비용 0.8천 원(800원)은 팀 추정치이며, 해외 사용자는 같은 비율로 USDC 지급 예정. <b>출처:</b> 잠깐 정산 규칙(SPEC.md)</div></div>
 </section>
 
 <!-- ===================== 04 ChatGPT 광고와 비교 ===================== -->
 <section class="slide" data-id="vs">
   <div class="top"><div class="kicker" data-k="차별점 / VS CHATGPT ADS"></div></div>
   <div class="head">
-    <h2 data-hd="title">ChatGPT 광고는 유료 이용자에게 닿지 않고 수익도 나누지 않음</h2>
-    <p class="sub" data-hd="sub">ChatGPT 광고와 잠깐의 항목별 비교(2026년 12월 기준)</p>
+    <h2 data-hd="title">플랫폼 자체 광고와 보상형 브라우저, 두 방식의 한계를 함께 넘음</h2>
+    <p class="sub" data-hd="sub">ChatGPT 광고·Brave(BAT)와 잠깐의 항목별 비교(2026년 12월 기준)</p>
   </div>
   <div class="stage" data-hd="body">
-    <ul class="cmp">
-      <li class="hd"><span>항목</span><span>CHATGPT 광고</span><span>잠깐</span></li>
-      <li><span>노출 대상</span><span>무료·Go 요금제, 성인</span><span>유료 포함, 동의한 모든 이용자</span></li>
-      <li><span>노출 시점</span><span>답변이 끝난 뒤 아래쪽</span><span>답을 생성하는 동안</span></li>
-      <li><span>지원 도구</span><span>ChatGPT 한 곳</span><span>ChatGPT·Claude·Gemini 웹, Claude Code</span></li>
-      <li class="key"><span>광고 수익</span><span>OpenAI가 가짐</span><span>사용자 60, 광고 자리 제공자 20, 운영 20</span></li>
-      <li><span>사용자 통제</span><span>유료 전환으로 끄기</span><span>최저 단가, 차단 주제, 빈도 직접 설정</span></li>
-      <li><span>맥락 판단</span><span>OpenAI 서버에서 판단</span><span>사용자 기기 안에서만 판단</span></li>
-      <li><span>분배 기록</span><span>비공개</span><span>솔라나 공개 장부</span></li>
+    <ul class="cmp" style="width:64cqw">
+      <li class="hd" style="grid-template-columns:7.5cqw 1fr 1fr 1fr"><span>항목</span><span>CHATGPT 광고</span><span>BRAVE (BAT)</span><span>잠깐</span></li>
+      <li style="grid-template-columns:7.5cqw 1fr 1fr 1fr"><span>도입 장벽</span><span>없음 (자체 지면)</span><span>전용 브라우저 새로 설치</span><span>쓰던 AI 도구에 경량 확장만 추가</span></li>
+      <li style="grid-template-columns:7.5cqw 1fr 1fr 1fr"><span>노출 대상·시점</span><span>무료·Go 요금제만, 답변 끝난 뒤</span><span>일반 웹 서핑 중 OS 알림</span><span>유료 포함 동의 사용자, 생성 대기 중</span></li>
+      <li style="grid-template-columns:7.5cqw 1fr 1fr 1fr"><span>지원 도구</span><span>ChatGPT 한 곳</span><span>Brave 브라우저 내</span><span>ChatGPT·Claude·Gemini 웹·Claude Code 통합 적립</span></li>
+      <li class="key" style="grid-template-columns:7.5cqw 1fr 1fr 1fr"><span>사용자 몫</span><span>0% (OpenAI 귀속)</span><span>70%, 변동성 BAT 토큰 + 거래소 KYC</span><span>60% 원화 포인트 (1P = 1원, 자체 토큰 없음)</span></li>
+      <li style="grid-template-columns:7.5cqw 1fr 1fr 1fr"><span>맥락 판단</span><span>OpenAI 서버</span><span>기기 내 (브라우저)</span><span>기기 내 주제 분류만, 프롬프트 0자 전송</span></li>
+      <li style="grid-template-columns:7.5cqw 1fr 1fr 1fr"><span>분배 기록</span><span>비공개</span><span>비공개 (재단 운영)</span><span>솔라나 공개 장부 + 3그룹 거버넌스</span></li>
     </ul>
     <div class="panel">
       <div class="pq">광고비 중 사용자 몫</div>
       <div class="big">60<small>%</small></div>
-      <p class="pn">ChatGPT 광고에서 사용자 몫은 0%임. 유료 AI 구독자는 ChatGPT 광고로는 닿지 않는 광고주에게 새 지면임</p>
+      <p class="pn">ChatGPT 광고의 사용자 몫은 0%임. Brave는 70%를 주지만 브라우저를 바꿔야 하고 보상이 변동성 토큰임. 잠깐은 쓰던 도구 그대로 원화 포인트로 지급함</p>
       <div class="rule"></div>
       <ul class="rows">
-        <li><span>ChatGPT 광고 한국 출시</span><span>2026.08</span></li>
+        <li><span>ChatGPT 광고 한국 정식 출시</span><span>2026.08.11</span></li>
         <li><span>ChatGPT 광고 제외 요금제</span><span>Plus·Pro·Business</span></li>
-        <li class="key"><span>잠깐 표면 (MVP)</span><span>웹 3곳 + CLI 1곳</span></li>
+        <li class="key"><span>잠깐 지원 도구 (MVP)</span><span>웹 3곳 + CLI 1곳</span></li>
       </ul>
     </div>
   </div>
-  <div class="foot"><div class="source"><b>출처:</b> OpenAI 「Testing ads in ChatGPT」(2026.08.11 갱신), OpenAI 도움말 「Ads in ChatGPT」, 잠깐 MVP 설계</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
+  <div class="foot"><div class="source"><b>출처:</b> OpenAI 「ChatGPT에 광고가 시범 운영됩니다」(2026.08.11 한국 정식 출시 명시), Brave Rewards 공개 자료, 잠깐 MVP 설계</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
 </section>
 
-<!-- ===================== 기술: 지갑과 거래 ===================== -->
-<section class="slide" data-id="tx">
-  <div class="top"><div class="kicker" data-k="기술 / WALLETS &amp; TRANSACTIONS"></div></div>
+
+<!-- ===================== GTM: 초기 유저·광고주 확보 ===================== -->
+<section class="slide" data-id="gtm">
+  <div class="top"><div class="kicker" data-k="초기 시장 진입 / GO-TO-MARKET"></div></div>
   <div class="head">
-    <h2 data-hd="title">돈이 움직이는 단계마다 해당 지갑이 직접 서명하는 거래로 처리함</h2>
-    <p class="sub" data-hd="sub">단계별 거래, 서명 지갑, 처리 위치(솔라나 테스트넷, 로컬 검증기)</p>
+    <h2 data-hd="title">유저는 구독료 리베이트로, 광고주는 성과 후불제로 시작함</h2>
+    <p class="sub" data-hd="sub">양면 시장 콜드스타트를 푸는 초기 획득 전략(2027년 1분기)</p>
+  </div>
+  <div class="stage" data-hd="body">
+    <ol class="txflow" style="width:44cqw">
+      <li class="hd"><span>단계</span><span>유저 획득</span><span>내용</span><span>비용</span></li>
+      <li class="key"><span class="tc">U1</span><span class="ta">AI 구독료 리베이트</span><span>월 20달러 구독료의 30~50%를 대기 시간 보상으로 회수하는 가치 소구</span><span class="ts">0원</span></li>
+      <li><span class="tc">U2</span><span class="ta">시드 500명 부스트</span><span>설치 후 3일 사용 시 커피 쿠폰·API 크레딧 지급. 첫 보상 대기 17일→3일 단축</span><span class="ts">CAC 2,800원</span></li>
+      <li><span class="tc">U3</span><span class="ta">밀집 채널 침투</span><span>부산 SW중심대학, 부트캠프, Claude Code·Cursor 한국 커뮤니티, GeekNews. 친구 초대 1+1</span><span class="ts">시간</span></li>
+      <li><span class="tc">U4</span><span class="ta">B2B2C SDK 유입</span><span>기존 유저를 보유한 AI 클라이언트·IDE 플러그인에 SDK 공급, 광고 수익 20% 배분(AdMob 모델)</span><span class="ts">수익 배분</span></li>
+    </ol>
+    <ol class="txflow" style="left:47cqw; width:43cqw">
+      <li class="hd"><span>단계</span><span>광고주 획득</span><span>내용</span><span>조건</span></li>
+      <li class="key"><span class="tc">A1</span><span class="ta">무위험 성과 후불제</span><span>부산 IT 기업 채용 3곳 + 청년 정책 2건. 노출은 무료, 클릭·전환 발생 시에만 후불</span><span class="ts">성과 없으면 0원</span></li>
+      <li><span class="tc">A2</span><span class="ta">고단가 B2B 영업</span><span>파일럿 2주 실측 리포트(클릭 단가·전환율)로 IT 채용, 클라우드, 개발자 SaaS 유료 전환</span><span class="ts">CPM·CPC</span></li>
+      <li><span class="tc">A3</span><span class="ta">글로벌 셀프서브</span><span>USDC 예치 후 영업 없이 대시보드에서 1분 만에 집행</span><span class="ts">USDC</span></li>
+    </ol>
+    <div style="position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:1.6cqw;border-top:1.5px solid var(--ink);padding-top:1.4cqh">
+      <div><div style="font-family:var(--mono);font-size:0.95cqw;font-weight:600;letter-spacing:.06em;color:var(--muted)">시드 유저</div><div style="margin-top:0.5cqh;font-size:2.6cqw;font-weight:300;letter-spacing:-0.02em">500<small style="font-size:1.1cqw;font-weight:600"> 명</small></div><div style="margin-top:0.4cqh;font-size:0.95cqw;color:var(--ink-2)">상금·지원금 150~200만 원 투입</div></div>
+      <div><div style="font-family:var(--mono);font-size:0.95cqw;font-weight:600;letter-spacing:.06em;color:var(--muted)">획득 비용</div><div style="margin-top:0.5cqh;font-size:2.6cqw;font-weight:300;letter-spacing:-0.02em">2,800<small style="font-size:1.1cqw;font-weight:600"> 원</small></div><div style="margin-top:0.4cqh;font-size:0.95cqw;color:var(--ink-2)">3개월이면 광고 수익으로 회수</div></div>
+      <div><div style="font-family:var(--mono);font-size:0.95cqw;font-weight:600;letter-spacing:.06em;color:var(--muted)">파일럿 광고주</div><div style="margin-top:0.5cqh;font-size:2.6cqw;font-weight:300;letter-spacing:-0.02em">5<small style="font-size:1.1cqw;font-weight:600"> 곳</small></div><div style="margin-top:0.4cqh;font-size:0.95cqw;color:var(--ink-2)">부산 IT 채용 3곳 + 청년 정책 2건</div></div>
+      <div><div style="font-family:var(--mono);font-size:0.95cqw;font-weight:600;letter-spacing:.06em;color:var(--muted)">유저 1인 월 매출</div><div style="margin-top:0.5cqh;font-size:2.6cqw;font-weight:300;letter-spacing:-0.02em">8,100<small style="font-size:1.1cqw;font-weight:600"> 원</small></div><div style="margin-top:0.4cqh;font-size:0.95cqw;color:var(--ink-2)">노출 4,500원 + 클릭 3,600원 (가정)</div></div>
+    </div>
+  </div>
+  <div class="foot"><div class="source"><b>주:</b> 개발자 교두보 선정 이유: 대기 시간이 가장 길고 기술 고유명사가 많아 키워드 정확도가 높으며, 채용·SaaS 단가가 높아 소수 유저로도 매출이 발생함. <b>출처:</b> 팀 GTM 계획</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
+</section>
+
+<!-- ===================== 타겟·플랫폼 확장 ===================== -->
+<section class="slide" data-id="expand">
+  <div class="top"><div class="kicker" data-k="확장 전략 / EXPANSION"></div></div>
+  <div class="head">
+    <h2 data-hd="title">개발자 교두보에서 국내 대중화를 거쳐 글로벌 AI 연합 SDK로 확장함</h2>
+    <p class="sub" data-hd="sub">3단계 타깃과 플랫폼 확장 곡선(0~18개월)</p>
+  </div>
+  <div class="stage" data-hd="body">
+    <ul class="cmp" style="width:90cqw">
+      <li class="hd" style="grid-template-columns:11cqw 1.2fr 1.2fr 1.3fr"><span>단계</span><span>핵심 타깃 유저</span><span>타깃 광고주</span><span>확장 무기</span></li>
+      <li class="key" style="grid-template-columns:11cqw 1.2fr 1.2fr 1.3fr"><span>1단계 · 교두보<br>(0~3개월)</span><span>개발자·IT 취준생 — Claude Code·웹 AI 헤비 유저</span><span>부산 IT 채용, 부산시 청년 정책, 부트캠프, 개발자 SaaS</span><span>크롬 확장 + CLI 훅, 주제 20개 키워드 분류, 성과 후불제 파일럿과 시드 500명</span></li>
+      <li style="grid-template-columns:11cqw 1.2fr 1.2fr 1.3fr"><span>2단계 · 국내 대중화<br>(3~9개월)</span><span>대학생·직장인·지식노동자 — 국내 AI 이용자 전체</span><span>어학·자격증 에듀테크, 커리어·이직, 업무 툴, 여행·금융</span><span>경량 온디바이스 모델로 주제 100개 이상 확대, K-익명 코호트 리포트</span></li>
+      <li style="grid-template-columns:11cqw 1.2fr 1.2fr 1.3fr"><span>3단계 · 글로벌<br>(9~18개월)</span><span>일본·동남아·북미 AI 유저 — B2B2C 대량 유입</span><span>글로벌 AI 툴, Web3 프로젝트, 해외 SaaS 셀프서브</span><span>AI 연합 SDK(자리 제공자 20% 배분) + 솔라나 USDC 자동 정산</span></li>
+    </ul>
+  </div>
+  <div class="foot"><div class="source"><b>주:</b> 하루 300P(300원, 약 $0.20) 수준의 초소액 리워드를 국제 송금으로 보내면 수수료가 보상을 초과함. 건당 수수료가 수 원인 솔라나만 글로벌 정산을 가능하게 함. <b>출처:</b> 팀 확장 계획</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
+</section>
+
+<!-- ===================== 기술1: 온디바이스 매칭 ===================== -->
+<section class="slide" data-id="target">
+  <div class="top"><div class="kicker" data-k="맥락 광고 / ON-DEVICE TARGETING"></div></div>
+  <div class="head">
+    <h2 data-hd="title">주제 판단은 기기 안에서 끝나고 서버에는 값 4개만 전송됨</h2>
+    <p class="sub" data-hd="sub">온디바이스 매칭 4단계와 4겹 어뷰징 방어(MVP 설계와 구현)</p>
+  </div>
+  <div class="stage" data-hd="body">
+    <!-- 분해 적층도: X = 700 + (x − y) × 0.866 × 32, Y = 305 + (x + y) × 0.5 × 32 − z × 32. 슬래브 8 × 5단위, 두께 0.35, 층 간격 2.8단위 -->
+    <svg id="sc-stack" viewBox="0 0 1440 540" style="left:0; width:63cqw; height:60cqh" aria-label="맥락 광고 4단계 분해 적층도"></svg>
+    <div class="panel" style="width:25cqw">
+      <div class="pq">어뷰징 다층 방어</div>
+      <div class="big">4<small>겹</small></div>
+      <p class="pn">AI 질의 봇은 토큰 비용이 노출 리워드보다 수십 배 비싸 공격 자체가 적자임. 여기에 기술 방어를 더함</p>
+      <div class="rule"></div>
+      <ul class="rows">
+        <li><span>1겹 · 출금 관문</span><span>5,000P 이상 본인 인증 해시</span></li>
+        <li><span>2겹 · 실사용 핑거프린트</span><span>탭 가시성·스트리밍 속도 추적</span></li>
+        <li><span>3겹 · 지연 정산</span><span>이상 트래픽 사후 몰수</span></li>
+        <li><span>4겹 · 성과 연동</span><span>저품질 세션 정산 차등</span></li>
+        <li class="key"><span>광고주 리포트</span><span>K-익명 코호트 집계만</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><div class="source"><b>주:</b> L1~L3은 크롬 확장과 Claude Code 훅 안에서 실행되고 L4만 네트워크를 씀. 광고 이미지는 서비스 워커가 미리 받아 Shadow DOM에 넣어 호스트 CSP와 충돌하지 않음. 온체인에는 캠페인 예치·정산 루트·분배 비율·투표 4종만 기록함. <b>출처:</b> 잠깐 MVP 설계(SPEC.md), 공개 저장소 코드</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
+</section>
+
+<!-- ===================== 기술2: 솔라나 정산·거버넌스 ===================== -->
+<section class="slide" data-id="tx">
+  <div class="top"><div class="kicker" data-k="기술 / SOLANA SETTLEMENT &amp; GOVERNANCE"></div></div>
+  <div class="head">
+    <h2 data-hd="title">정산과 분배 규칙은 솔라나에 올려 운영사도 바꾸지 못하게 잠금</h2>
+    <p class="sub" data-hd="sub">단계별 거래와 서명 지갑(솔라나 devnet). 국내 원화 온램프 + 해외 USDC 2트랙 정산</p>
   </div>
   <div class="stage" data-hd="body">
     <ol class="txflow">
       <li class="hd"><span>단계</span><span>보내는 쪽 → 받는 쪽</span><span>내용</span><span>서명</span></li>
       <li><span class="tc">T1</span><span class="ta">광고주 지갑 → 프로그램</span><span>create_campaign: 광고비와 보증금을 캠페인 계정에 예치</span><span class="ts">광고주</span></li>
       <li><span class="tc">T2</span><span class="ta">확장·CLI → 서버</span><span>노출 보고: 캠페인 ID, 익명 ID, 시각, 중복 방지값. 1인 하루 300P 상한</span><span class="ts">없음</span></li>
-      <li><span class="tc">T3</span><span class="ta">서버 → 프로그램</span><span>post_epoch: 정산 구간의 Merkle 루트와 사용자·제공자·운영 합계 기록</span><span class="ts">정산 키</span></li>
-      <li><span class="tc">T4</span><span class="ta">서버 → 사용자 지갑</span><span>claim 거래 초안: 내 포인트와 Merkle 증명을 담아 전달</span><span class="ts">없음</span></li>
-      <li class="key"><span class="tc">T5</span><span class="ta">사용자 지갑 → 프로그램</span><span>claim: 증명을 체인에서 검사하고 청구 기록에 지갑 주소를 남김. 같은 구간 재청구 거부</span><span class="ts">사용자</span></li>
+      <li><span class="tc">T3</span><span class="ta">서버 → 프로그램</span><span>post_epoch: 정산 구간의 머클 루트와 사용자·제공자·운영 합계 기록</span><span class="ts">정산 키</span></li>
+      <li><span class="tc">T4</span><span class="ta">서버 → 사용자 지갑</span><span>claim 거래 초안: 사용자 포인트와 머클 증명을 담아 전달</span><span class="ts">없음</span></li>
+      <li class="key"><span class="tc">T5</span><span class="ta">사용자 지갑 → 프로그램</span><span>claim: 증명을 온체인에서 검증하고 청구 기록에 지갑 주소를 남김. 수수료·rent는 운영사가 대납해 0 SOL 지갑도 가능</span><span class="ts">사용자</span></li>
       <li><span class="tc">T6</span><span class="ta">그룹 멤버 지갑 → 프로그램</span><span>propose · vote · execute: 분배 비율과 하루 상한 변경</span><span class="ts">멤버</span></li>
     </ol>
     <div class="panel">
-      <div class="pq">사용자가 직접 서명하는 거래</div>
-      <div class="big">1<small>종 (claim)</small></div>
-      <p class="pn">사용자 지갑은 확장 안에서 만들고 수수료는 테스트넷 SOL로 냄. 국내 보상은 포인트라 토큰은 움직이지 않음</p>
-      <div class="rule"></div>
-      <ul class="rows">
-        <li><span>프로그램 명령</span><span>9개</span></li>
-        <li><span>테스트넷</span><span>로컬 솔라나 검증기</span></li>
-        <li><span>거래 확인</span><span>Solana Explorer</span></li>
-        <li class="key"><span>로컬 전 과정 검증</span><span>통과</span></li>
-      </ul>
-    </div>
-  </div>
-  <div class="foot"><div class="source"><b>주:</b> 명령 9개는 initialize, init_founder, sponsor_member, create_campaign, post_epoch, claim, propose, vote, execute. <b>출처:</b> 잠깐 솔라나 프로그램 소스, docs/TECH.md, solana/E2E_RESULT.md</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
-</section>
-
-<!-- ===================== 05 맥락 광고 처리 위치 ===================== -->
-<section class="slide" data-id="target">
-  <div class="top"><div class="kicker" data-k="맥락 광고 / ON-DEVICE TARGETING"></div></div>
-  <div class="head">
-    <h2 data-hd="title">주제 판단과 광고 선택은 모두 사용자 기기 안에서 끝남</h2>
-    <p class="sub" data-hd="sub">맥락 광고 4단계의 처리 위치와 서버로 나가는 항목(MVP 설계)</p>
-  </div>
-  <div class="stage" data-hd="body">
-    <!-- 분해 적층도: X = 700 + (x − y) × 0.866 × 32, Y = 305 + (x + y) × 0.5 × 32 − z × 32. 슬래브 8 × 5단위, 두께 0.35, 층 간격 2.8단위 -->
-    <svg id="sc-stack" viewBox="0 0 1440 540" style="left:0; width:90cqw; height:60cqh" aria-label="맥락 광고 4단계 분해 적층도"></svg>
-  </div>
-  <div class="foot"><div class="source"><b>주:</b> L1~L3은 크롬 확장과 Claude Code 훅 안에서 실행되고 L4만 네트워크를 씀. 모듈 크기는 개념 표시. <b>출처:</b> 잠깐 MVP 설계(SPEC.md), 공개 저장소 코드</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
-</section>
-
-<!-- ===================== 06 데이터 경계 ===================== -->
-<section class="slide" data-id="sec">
-  <div class="top"><div class="kicker" data-k="개인정보 / DATA BOUNDARY"></div></div>
-  <div class="head">
-    <h2 data-hd="title">블록체인에는 돈의 흐름만 올리고 사람과 대화는 올리지 않음</h2>
-    <p class="sub" data-hd="sub">데이터 4겹 경계와 경계별 보관 항목(MVP 설계 기준)</p>
-  </div>
-  <div class="stage" data-hd="body">
-    <div class="panel left">
-      <div class="pq">솔라나에 올리는 항목</div>
+      <div class="pq">온체인 PDA 장부</div>
       <div class="big">4<small>종</small></div>
-      <p class="pn">캠페인 예치, 정산 Merkle 루트, 분배 비율, 투표 결과만 공개 장부에 둠</p>
+      <p class="pn">Params(분배 규칙), Campaign(광고비 금고), Epoch·ClaimRecord(정산·중복 청구 차단), Member·Proposal(거버넌스). 광고 이미지·문구는 올리지 않음</p>
       <div class="rule"></div>
       <ul class="rows">
-        <li><span>프롬프트 원문</span><span>기기 메모리</span></li>
-        <li><span>주제 판단 결과</span><span>기기 메모리</span></li>
-        <li><span>익명 ID</span><span>해시만 장부에</span></li>
-        <li><span>1인 인증 결과</span><span>서버, 해시만</span></li>
+        <li><span>분배 비율 변경</span><span>3그룹 각각 과반</span></li>
+        <li><span>투표권</span><span>1인 1표, 토큰 없음</span></li>
+        <li><span>가스비 대납</span><span>운영 몫에서 부담</span></li>
+        <li><span>국내 정산</span><span>원화 온램프 + 포인트</span></li>
+        <li class="key"><span>해외 정산</span><span>USDC 직접 지급</span></li>
       </ul>
     </div>
-    <!-- 동심 기단: X = 380 + (x − y) × 0.866 × 28, Y = 104 + (x + y) × 0.5 × 28 − z × 28. 단 k: 한 변 12 − 3k, 두께 0.9 -->
-    <svg id="sc-sec" viewBox="0 0 1056 540" style="right:0; width:66cqw; height:60cqh" aria-label="데이터 4겹 경계 동심 기단"></svg>
   </div>
-  <div class="foot"><div class="source"><b>주:</b> 기단 크기는 개념 표시. Merkle 잎은 sha256(sha256(익명 ID), 정산 구간, 포인트). <b>출처:</b> 잠깐 MVP 설계</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
+  <div class="foot"><div class="source"><b>주:</b> 국내 광고주는 원화로 결제하고 에스크로에 대응 예치금이 잠김. 머클 루트는 사후 위변조를 막고, 최초 집계 기만은 사용자 기기 로컬 로그와의 분산 감사로 대응함. 명령 9개는 initialize, init_founder, sponsor_member, create_campaign, post_epoch, claim, propose, vote, execute. <b>출처:</b> 잠깐 솔라나 프로그램 소스, docs/TECH.md</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
 </section>
 
-<!-- ===================== 08 거버넌스 ===================== -->
-<section class="slide" data-id="gov">
-  <div class="top"><div class="kicker" data-k="거버넌스 / GOVERNANCE"></div></div>
-  <div class="head">
-    <h2 data-hd="title">분배 비율은 세 그룹이 각각 과반으로 찬성해야만 바뀜</h2>
-    <p class="sub" data-hd="sub">광고비 분배 기본 비율과 변경 조건(%, 솔라나 Params 계정, 로컬 검증 통과)</p>
-  </div>
-  <div class="stage" data-hd="body">
-    <!-- 분배 아이소 블록: X = 150 + (x − y) × 0.866 × 40, Y = 400 + (x + y) × 0.5 × 40 − z × 40. 블록 i: x = 3.4·i, 한 변 2.2, 높이 = 비율 ÷ 8 -->
-    <svg id="sc-gov" viewBox="0 0 944 540" style="left:0; width:59cqw; height:60cqh" aria-label="사용자, 광고 자리 제공자, 운영 분배 비율 아이소 블록"></svg>
-    <div class="panel" style="width:28cqw">
-      <ol class="phases" style="border-top:1.5px solid var(--ink)">
-        <li><div class="ph"><span class="pc">G1</span><span class="pt">멤버와 투표권</span><span class="pm">1명 1표</span></div><div class="pd">사용자, 광고 자리 제공자, 운영 세 그룹. 그룹마다 창립 멤버 1명에서 시작하고 같은 그룹 멤버의 추천 거래로 가입함. 토큰이 없어 투표권은 사고팔 수 없음</div></li>
-        <li><div class="ph"><span class="pc">G2</span><span class="pt">제안</span><span class="pm">멤버 누구나</span></div><div class="pd">분배 비율 3개(합계 10,000bps)와 1인 하루 상한을 담아 제안 계정을 만듦</div></li>
-        <li><div class="ph"><span class="pc">G3</span><span class="pt">통과 조건</span><span class="pm">찬성 × 2 &gt; 인원</span></div><div class="pd">세 그룹 모두에서 찬성이 그룹 인원의 과반이어야 실행됨. 한 그룹이라도 모자라면 실행 거래가 거부됨</div></li>
-        <li><div class="ph"><span class="pc">G4</span><span class="pt">체인 밖 규칙</span><span class="pm">사용자 설정</span></div><div class="pd">최저 단가, 차단 주제, 시간당 횟수는 사용자가 기기에서 직접 정함. 사기 광고 신고와 보증금 차감은 다음 단계에서 구현함</div></li>
-      </ol>
-    </div>
-  </div>
-  <div class="foot"><div class="source"><b>주:</b> 블록 높이는 분배 비율에 비례. 코인 리딩방, 도박, 대출 광고는 기본 차단. <b>출처:</b> 잠깐 솔라나 프로그램 propose·vote·execute, 로컬 검증에서 한 그룹 반대 시 거부와 세 그룹 과반 시 실행 확인</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
-</section>
+
 
 <!-- ===================== 09 로드맵 ===================== -->
 <section class="slide" data-id="plan">
   <div class="top"><div class="kicker" data-k="글로벌 확장 / ROADMAP"></div></div>
   <div class="head">
-    <h2 data-hd="title">2027년 6월까지 AI 도구 7곳에 광고 자리를 연결함</h2>
+    <h2 data-hd="title">데모데이 devnet 시연에서 시작해 2027년 6월 글로벌 SDK로 확장함</h2>
     <p class="sub" data-hd="sub">단계별 기간과 누적 연결 도구 수(곳, 2026년 12월~2027년 6월)</p>
   </div>
   <div class="stage" data-hd="body">
@@ -490,14 +497,14 @@
       </div>
     </div>
   </div>
-  <div class="foot"><div class="source"><b>주:</b> 계단 높이는 누적 연결 도구 수. 일정은 팀 계획. <b>출처:</b> 잠깐 로드맵</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
+  <div class="foot"><div class="source"><b>주:</b> 계단 높이는 누적 연결 도구 수이며 일정은 팀 계획임. <b>출처:</b> 잠깐 로드맵</div><div class="doc">JAMKKAN · AI 대기 시간 광고 네트워크</div></div>
 </section>
 
 <!-- ===================== 10 마무리 ===================== -->
 <section class="slide" data-id="close">
-  <div class="top"><div class="kicker" data-k="다음 단계 / NEXT STEPS"></div></div>
+  <div class="top"><div class="kicker" data-k="팀과 요청 / TEAM &amp; ASK"></div></div>
   <div class="head close-head">
-    <h2 data-hd="title">2027년 1월 부산 기업 5곳과 광고 파일럿을 시작함</h2>
+    <h2 data-hd="title">상금은 시드 유저 500명 확보와 부산 파일럿 운영에 씀</h2>
     <p class="sub" data-hd="sub">요청 사항과 베타 공개까지의 일정(2026년 12월~2027년 1월)</p>
   </div>
   <div class="close-l" data-hd="body">
@@ -506,14 +513,15 @@
       <div class="av"><b>파일럿 광고주 5곳</b> 연결</div>
       <ul class="rows" style="margin-top:1.2cqh">
         <li><span>구성</span><span>부산 IT 기업 채용 3곳 + 부산시 청년 정책 2건</span></li>
-        <li><span>파일럿 조건</span><span>광고주당 100만 원, 노출 10만 회</span></li>
+        <li><span>파일럿 조건</span><span>성과 후불제 — 노출 무료, 클릭·전환 시에만 후불</span></li>
+        <li><span>상금 활용</span><span>시드 유저 500명 획득 + 파일럿 운영비</span></li>
         <li><span>지원 요청</span><span>부산 블록체인 허브 입주, 광고주 소개</span></li>
-        <li><span>측정 지표</span><span>클릭률, 지원 전환, 7일 유지율</span></li>
+        <li><span>측정 지표</span><span>클릭률, 지원 전환율, 7일 유지율</span></li>
       </ul>
     </div>
     <ol class="steps">
       <li><span class="sd">2026.12.09</span><div><div class="st">예선 제출</div><div class="so">소개서, 공개 저장소, 3분 데모 영상, 피칭 영상</div></div></li>
-      <li><span class="sd">2026.12.15</span><div><div class="st">데모데이 실시간 시연</div><div class="so">BIFC TWO 22층. 크롬 확장과 Claude Code에서 광고, 적립, devnet 정산 시연</div></div></li>
+      <li><span class="sd">2026.12.15</span><div><div class="st">데모데이 실시간 시연</div><div class="so">BIFC TWO 22층. 크롬 확장과 Claude Code에서 광고 노출, 포인트 적립, devnet 정산 시연</div></div></li>
       <li><span class="sd">2027.01.04</span><div><div class="st">베타 공개</div><div class="so">크롬 웹스토어 등록, Claude Code 설치 명령 배포, 포인트 교환 시작</div></div></li>
     </ol>
     <div class="contact"><b>담당</b> 팀 잠깐 · github.com/OpenScoutAI/busan_blockchain</div>
@@ -557,9 +565,9 @@ var DATA = {
     net: '운영 순수익' },
   gov: [ { n: '사용자', v: 60, k: 'c' }, { n: '광고 자리 제공자', v: 20, k: 'n' }, { n: '운영', v: 20, k: 'n' } ],
   phases: [
-    { code: 'P1', title: 'MVP', m: [1, 1], when: '2026.12', moved: 4, desc: '크롬 확장(ChatGPT·Claude·Gemini 웹)과 Claude Code 상태 표시줄, devnet 정산' },
-    { code: 'P2', title: '베타', m: [2, 4], when: '2027.01~03', moved: 1, desc: 'Codex CLI 연결, 부산 광고주 5곳 파일럿, 포인트 교환 시작' },
-    { code: 'P3', title: '확장', m: [5, 7], when: '2027.04~06', moved: 2, desc: 'Gemini CLI와 VS Code 계열 편집기 연결, 메인넷 정산, 일본·동남아 사용자에게 USDC 지급' } ],
+    { code: 'P1', title: 'MVP', m: [1, 1], when: '2026.12', moved: 4, desc: '12.15 데모데이 devnet 정산 실시간 시연. 크롬 확장(ChatGPT·Claude·Gemini 웹)과 Claude Code 상태 표시줄' },
+    { code: 'P2', title: '베타', m: [2, 4], when: '2027.01~03', moved: 1, desc: '부산 기업 5곳 성과 후불제 파일럿, Codex CLI 연결, 포인트 교환 시작' },
+    { code: 'P3', title: '확장', m: [5, 7], when: '2027.04~06', moved: 2, desc: 'AI 연합 SDK와 USDC 자동 정산. Gemini CLI·VS Code 계열 연결, 일본·동남아 사용자에게 USDC 지급' } ],
   months: ['12월', '1월', '2월', '3월', '4월', '5월', '6월'],
   sec: [
     { code: 'B1', name: '솔라나 공개 장부', desc: '캠페인 예치, 정산 루트, 분배 비율, 투표' },
@@ -632,7 +640,7 @@ var DATA = {
     var tp = P(S.x + S.a, S.y, (S.layers - 1) * S.pitch + S.thick);
     elTag(g, tp[0], tp[1], D.el, 44, 1);
     text(g, 40, 840, figNo(svg), 'lb-m');
-    text(g, 120, 840, 'AI 도구 9곳의 대기 시간이 정산 플랫폼 하나로 모임 (개념 표시)', 'lb-s');
+    text(g, 120, 840, 'AI 도구 7곳의 대기 시간이 정산 플랫폼 하나로 모임 (개념 표시)', 'lb-s');
   })();
 
   /* ----- 시장성: 세로 막대(평면) ----- */
@@ -750,24 +758,7 @@ var DATA = {
     text(g, 0, 24, '단위: 천 원, 광고비 1만 원 = 노출 1,000회', 'lb-s');
   })();
 
-  /* ----- 08 분배 아이소 블록 ----- */
-  (function () {
-    var svg = document.getElementById('sc-gov'), D = DATA.gov, P = iso(170, 440, 40), g = el(svg, 'g', {}), a = 2.0, k = 3.4, tag = null;
-    var g0 = P(-1, 1 + a, 0), g1 = P((D.length - 1) * k + a + 1, -(D.length - 1) * k + a - 1 + 2, 0);
-    el(g, 'path', { 'class': 'tick', d: 'M' + P(-1.2, 1.2 + a, 0).join(' ') + 'L' + P((D.length - 1) * k + 1.2 + a, -(D.length - 1) * k - 1.2 + a, 0).join(' ') });
-    D.forEach(function (b, i) {
-      var x = i * k, y = -i * k, h = b.v / 8;
-      block(g, P, x, y, 0, a, a, h, b.k);
-      var tp = P(x + a / 2, y + a / 2, h);
-      if (b.k === 'c') tag = P(x + a, y, h);
-      else text(g, tp[0], tp[1] - 30, b.v + '%', 'lb-v halo', 'middle');
-      var f = P(x + a, y + a, 0);
-      text(g, f[0], f[1] + 30, b.n, 'lb', 'middle');
-    });
-    if (tag) elTag(g, tag[0], tag[1], ['사용자 몫', '60%'], 34, 1);
-    text(g, 10, 24, '단위: 광고비 대비 %, 기본값', 'lb-s');
-  })();
-
+  
   /* ----- 09 연결 계단 ----- */
   (function () {
     var svg = document.getElementById('sc-plan'), D = DATA.phases, u = 44, P = iso(190, 160, u), g = el(svg, 'g', {}), H = 6.4, Y = 2.6, M = D[D.length - 1].m[1];
@@ -801,28 +792,7 @@ var DATA = {
     });
   })();
 
-  /* ----- 06 동심 기단 ----- */
-  (function () {
-    var svg = document.getElementById('sc-sec'), D = DATA.sec, u = 28, P = iso(380, 104, u), g = el(svg, 'g', {}), th = 0.9;
-    el(g, 'polygon', { 'class': 'floor', points: pts(P, [[-1, -1, 0], [13, -1, 0], [13, 13, 0], [-1, 13, 0]]) });
-    lattice(g, P, -1, -1, 13, 13, 1);
-    var rx = 780;
-    D.forEach(function (b, i) {
-      var s = 12 - 3 * i, o = 1.5 * i, z = i * th, last = i === D.length - 1, h = last ? 2.2 : th;
-      block(g, P, o, o, z, s, s, h, last ? 'c' : (i % 2 ? 'n' : 'w'));
-    });
-    D.forEach(function (b, i) {
-      var s = 12 - 3 * i, o = 1.5 * i, z = i * th, last = i === D.length - 1, h = last ? 2.2 : th;
-      var p = P(o + s, o + (last ? 0 : 0.6), z + h * (last ? 1 : 0.5));
-      var ly = 120 + (D.length - 1 - i) * 98;
-      if (last) { elTag(g, p[0], p[1], ['기기 밖', '0자'], 30, 1); p = P(o + s, o + s * 0.5, z + h * 0.5); }
-      el(g, 'path', { 'class': 'ldr', d: 'M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + 'L' + (rx - 30) + ' ' + ly + 'H' + (rx - 10) });
-      el(g, 'circle', { 'class': 'ldr-dot', cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: 3 });
-      text(g, rx, ly - 4, b.code + '  ' + b.name, 'lb');
-      text(g, rx, ly + 20, b.desc, 'lb-s');
-    });
-  })();
-
+  
   /* ----- 10 완성 장면 ----- */
   (function () {
     var svg = document.getElementById('sc-close'), P = iso(352, 200, 32), g = el(svg, 'g', {});

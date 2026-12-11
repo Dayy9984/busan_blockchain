@@ -61,6 +61,10 @@ export function claimUrl(server: string) {
   return joinServer(server, '/claim-tx')
 }
 
+export function claimSubmitUrl(server: string) {
+  return joinServer(server, '/claim-submit')
+}
+
 function asNumber(value: unknown) {
   if (typeof value !== 'number' || !Number.isFinite(value)) return null
   return value

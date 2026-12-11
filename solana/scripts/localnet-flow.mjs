@@ -1,11 +1,10 @@
 import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Keypair, Transaction } from '@solana/web3.js';
+import { Keypair, PublicKey, Transaction } from '@solana/web3.js';
 import { createServer } from '../../server/src/http.mjs';
 import { anonHash } from '../../server/src/merkle.mjs';
 import { connectionFor, explorerTxUrl, loadLocalnetFile, solanaRoot } from '../lib/cluster.mjs';
-import { ensureSol } from '../lib/fund.mjs';
 import { claimPda, decodeClaim } from '../lib/program.mjs';
 import { errorText, fetchTx, readAccount } from '../lib/tx.mjs';
 
@@ -78,35 +77,46 @@ async function main() {
     }
 
     const claimer = Keypair.generate();
-    const drop = await ensureSol(connection, claimer.publicKey, 1);
-    console.log(`사용자 지갑 ${claimer.publicKey.toBase58()} 에어드롭 ${drop}`);
+    const beforeUser = await connection.getBalance(claimer.publicKey, 'confirmed');
+    const chainBefore = await fetch(`${base}/chain`).then((r) => r.json());
+    const settlerPk = new PublicKey(chainBefore.params.settler);
+    const beforeSettler = await connection.getBalance(settlerPk, 'confirmed');
+    console.log(`사용자 지갑 ${claimer.publicKey.toBase58()} 잔액 ${beforeUser}`);
     const claimBody = await post(base, '/claim-tx', {
       anonId,
       wallet: claimer.publicKey.toBase58(),
     });
-    if (claimBody.feePayer !== claimer.publicKey.toBase58()) {
-      throw new Error('수수료 지불자가 사용자 지갑이 아닙니다');
+    if (claimBody.feePayer !== settlerPk.toBase58()) {
+      throw new Error(`수수료 지불자가 정산 키가 아닙니다. ${claimBody.feePayer}`);
+    }
+    const payerAccount = claimBody.accounts.find((row) => row.name === 'payer');
+    if (!payerAccount || payerAccount.pubkey !== settlerPk.toBase58()) {
+      throw new Error('청구 계정에 정산 키 payer 가 없습니다');
     }
     const tx = Transaction.from(Buffer.from(claimBody.tx, 'base64'));
     if (tx.signatures.some((s) => s.signature)) throw new Error('서버가 청구 거래에 서명했습니다');
     tx.partialSign(claimer);
-    sigs.claim = await connection.sendRawTransaction(tx.serialize());
-    const confirmed = await connection.confirmTransaction({
-      signature: sigs.claim,
-      blockhash: claimBody.recentBlockhash,
-      lastValidBlockHeight: claimBody.lastValidBlockHeight,
-    }, 'confirmed');
-    if (confirmed.value?.err) {
-      throw new Error(`청구 거래가 거절됐습니다 ${sigs.claim} ${JSON.stringify(confirmed.value.err)}`);
-    }
+    const partial = tx.serialize({ requireAllSignatures: false, verifySignatures: false }).toString('base64');
+    const submitted = await post(base, '/claim-submit', { tx: partial });
+    sigs.claim = submitted.signature;
     console.log(`청구 서명 ${sigs.claim}`);
+
+    const afterUser = await connection.getBalance(claimer.publicKey, 'confirmed');
+    const afterSettler = await connection.getBalance(settlerPk, 'confirmed');
+    if (beforeUser !== 0 || afterUser !== beforeUser) {
+      throw new Error(`사용자 잔액이 그대로가 아닙니다. 전 ${beforeUser} 후 ${afterUser}`);
+    }
+    if (afterSettler >= beforeSettler) {
+      throw new Error(`정산 키 잔액이 줄지 않았습니다. 전 ${beforeSettler} 후 ${afterSettler}`);
+    }
+    console.log(`정산 키 잔액 ${beforeSettler} → ${afterSettler} (차이 ${beforeSettler - afterSettler})`);
 
     const chainTx = await fetchTx(connection, sigs.claim);
     const keys = chainTx.transaction.message.accountKeys || chainTx.transaction.message.staticAccountKeys;
     const first = keys[0];
     const firstKey = typeof first === 'string' ? first : first.toBase58();
-    if (firstKey !== claimer.publicKey.toBase58()) {
-      throw new Error(`체인 거래의 첫 서명이 사용자 지갑이 아닙니다. ${firstKey}`);
+    if (firstKey !== settlerPk.toBase58()) {
+      throw new Error(`체인 거래의 수수료 지불자가 정산 키가 아닙니다. ${firstKey}`);
     }
 
     const hash = anonHash(anonId);
@@ -123,14 +133,10 @@ async function main() {
     });
     const again = Transaction.from(Buffer.from(againBody.tx, 'base64'));
     again.partialSign(claimer);
+    const againRaw = again.serialize({ requireAllSignatures: false, verifySignatures: false }).toString('base64');
     let rejected = '';
     try {
-      const dup = await connection.sendRawTransaction(again.serialize());
-      await connection.confirmTransaction({
-        signature: dup,
-        blockhash: againBody.recentBlockhash,
-        lastValidBlockHeight: againBody.lastValidBlockHeight,
-      }, 'confirmed');
+      await post(base, '/claim-submit', { tx: againRaw });
       throw new Error('재청구가 통과했습니다');
     } catch (err) {
       rejected = errorText(err);
@@ -150,6 +156,9 @@ async function main() {
       `사용자 몫(전): ${proof.amount}`,
       `익명 해시: ${proof.anonHash}`,
       `사용자 지갑: ${claimer.publicKey.toBase58()}`,
+      `사용자 잔액: ${beforeUser} → ${afterUser} (0 SOL, 변동 없음)`,
+      `정산 키: ${settlerPk.toBase58()}`,
+      `정산 키 잔액: ${beforeSettler} → ${afterSettler}`,
       `ClaimRecord 청구자: ${record.claimer.toBase58()}`,
       `ClaimRecord 금액: ${record.amount}`,
       '',

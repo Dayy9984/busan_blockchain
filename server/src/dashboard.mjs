@@ -137,7 +137,9 @@ export function renderDashboard(model) {
     :root { color-scheme: light; }
     body { margin: 0; font: 15px/1.5 "Apple SD Gothic Neo", sans-serif; background: #f4f1ea; color: #1c1915; }
     main { max-width: 980px; margin: 0 auto; padding: 28px 20px 64px; }
-    h1 { font-size: 28px; margin: 0 0 4px; }
+    h1 { font-size: 28px; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; }
+    .badge { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      background: #eef2fd; color: #1d3b8a; border: 1px solid #c8d4f5; }
     h2 { font-size: 18px; margin: 28px 0 8px; }
     p.lead { margin: 0 0 18px; color: #5c564c; }
     .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
@@ -156,7 +158,7 @@ export function renderDashboard(model) {
 </head>
 <body>
 <main>
-  <h1>잠깐 정산</h1>
+  <h1>잠깐 정산 <span class="badge">${model.chain && model.chain.cluster ? escapeHtml(model.chain.cluster === 'devnet' ? 'devnet' : '로컬 테스트넷') : '로컬 테스트넷'}</span></h1>
   <p class="lead">광고비 분배 사용자 60 · 자리 제공자 20 · 운영 20. 카테고리는 50건 미만을 기타로 묶습니다. 주제 원문은 서버에 없습니다.</p>
   <section class="cards">
     <div class="card"><span>노출 / 클릭</span><b>${dist.views} / ${dist.clicks}</b></div>

@@ -64,27 +64,54 @@ test('서버가 꺼지면 안내하고 없는 구간은 본문을 그대로 보�
   )
 })
 
-test('청구 요청에는 익명 아이디와 주소만 보낸다', async () => {
+function sponsoredTx(owner: Keypair, payer: Keypair) {
+  const tx = new Transaction({
+    feePayer: payer.publicKey,
+    recentBlockhash: Keypair.generate().publicKey.toBase58(),
+  })
+  tx.add(SystemProgram.transfer({
+    fromPubkey: owner.publicKey,
+    toPubkey: payer.publicKey,
+    lamports: 1,
+  }))
+  return tx.serialize({ requireAllSignatures: false, verifySignatures: false }).toString('base64')
+}
+
+test('청구 요청에는 익명 아이디와 주소만 보내고 제출은 서명된 거래만 보낸다', async () => {
   const made = createKeypair()
   const owner = Keypair.fromSecretKey(bs58.decode(made.secretKey))
-  let body = ''
+  const payer = Keypair.generate()
+  const bodies: string[] = []
   const result = await runClaim({
     anonId: 'preview-anon',
     publicKey: made.publicKey,
     secretKey: made.secretKey,
     serverUrl: 'http://127.0.0.1:47800',
     rpcUrl: 'http://127.0.0.1:18899',
-    fetchImpl: async (_url, init) => {
-      body = String(init?.body || '')
-      return new Response(JSON.stringify({ tx: unsignedTx(owner) }), { status: 200 })
+    fetchImpl: async (url, init) => {
+      const body = String(init?.body || '')
+      bodies.push(body)
+      if (String(url).endsWith('/claim-tx')) {
+        return new Response(JSON.stringify({ tx: sponsoredTx(owner, payer) }), { status: 200 })
+      }
+      const parsed = JSON.parse(body) as { tx?: string }
+      const tx = Transaction.from(Buffer.from(parsed.tx || '', 'base64'))
+      assert.equal(tx.signatures[0].signature, null)
+      assert.ok(tx.signatures.some((row) => row.publicKey.equals(owner.publicKey) && row.signature))
+      return new Response(JSON.stringify({
+        ok: true,
+        signature: 'sigok',
+        explorer: 'https://explorer.solana.com/tx/sigok?cluster=custom&customUrl=http%3A%2F%2F127.0.0.1%3A18899',
+      }), { status: 200 })
     },
-    sendRaw: async () => 'sigok',
-    confirm: async () => {},
   })
-  const parsed = JSON.parse(body) as Record<string, string>
-  assert.deepEqual(Object.keys(parsed).sort(), ['anonId', 'wallet'])
-  assert.equal(parsed.wallet, made.publicKey)
-  assert.equal(Object.hasOwn(parsed, 'secretKey'), false)
+  const first = JSON.parse(bodies[0]) as Record<string, string>
+  assert.deepEqual(Object.keys(first).sort(), ['anonId', 'wallet'])
+  assert.equal(first.wallet, made.publicKey)
+  assert.equal(Object.hasOwn(first, 'secretKey'), false)
+  const second = JSON.parse(bodies[1]) as Record<string, string>
+  assert.deepEqual(Object.keys(second), ['tx'])
+  assert.equal(Object.hasOwn(second, 'secretKey'), false)
   assert.equal(result.signature, 'sigok')
   assert.equal(
     result.explorer,

@@ -206,6 +206,7 @@ export function createApp(opts) {
           return send(res, 503, { ok: false, error: `최근 블록 해시를 읽지 못했습니다. ${err.message}` });
         }
         try {
+          const feePayer = typeof chain.settlerPublicKey === 'function' ? chain.settlerPublicKey() : undefined;
           const built = chain.buildClaimTx({
             wallet,
             epoch: found.body.epoch,
@@ -213,6 +214,7 @@ export function createApp(opts) {
             amount: found.body.amount,
             proof: found.body.proof,
             recentBlockhash: latest.blockhash,
+            feePayer,
           });
           return send(res, 200, {
             ok: true,
@@ -226,6 +228,20 @@ export function createApp(opts) {
           });
         } catch (err) {
           return send(res, 400, { ok: false, error: err.message || '청구 거래를 만들지 못했습니다' });
+        }
+      }
+      if (req.method === 'POST' && url.pathname === '/claim-submit') {
+        const raw = await readBody(req);
+        const tx = typeof raw.tx === 'string' ? raw.tx.trim() : '';
+        if (!tx) return send(res, 400, { ok: false, error: 'tx 가 필요합니다' });
+        if (typeof chain.submitClaim !== 'function') {
+          return send(res, 503, { ok: false, error: '청구 제출을 지원하지 않습니다' });
+        }
+        try {
+          return send(res, 200, await chain.submitClaim(tx));
+        } catch (err) {
+          const status = err.status || 503;
+          return send(res, status, { ok: false, error: err.message || '청구 거래를 보내지 못했습니다' });
         }
       }
       return send(res, 404, { ok: false, error: '없는 경로' });

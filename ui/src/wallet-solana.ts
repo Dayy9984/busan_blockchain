@@ -9,6 +9,7 @@ import {
   VersionedTransaction,
 } from '@solana/web3.js'
 import {
+  claimSubmitUrl,
   claimUrl,
   clusterAllowed,
   explorerTxUrl,
@@ -86,8 +87,10 @@ export function signSerialized(secretKey: string, txBase64: string) {
   try {
     const tx = Transaction.from(rawIn)
     tx.partialSign(signer)
-    if (!tx.signature) throw new Error('서명에 실패했습니다. 이 지갑이 거래의 서명자인지 확인해 주세요.')
-    return { raw: Uint8Array.from(tx.serialize()), signature: bs58.encode(tx.signature) }
+    const mine = tx.signatures.find((row) => row.publicKey.equals(signer.publicKey))
+    if (!mine?.signature) throw new Error('서명에 실패했습니다. 이 지갑이 거래의 서명자인지 확인해 주세요.')
+    const raw = tx.serialize({ requireAllSignatures: false, verifySignatures: false })
+    return { raw: Uint8Array.from(raw), signature: bs58.encode(mine.signature) }
   } catch (err) {
     if (err instanceof Error && err.message.startsWith('서명에 실패')) throw err
     try {
@@ -201,31 +204,18 @@ export type ClaimInput = {
   serverUrl: string
   rpcUrl: string
   fetchImpl?: FetchLike
-  sendRaw?: (rpc: string, raw: Uint8Array) => Promise<string>
-  confirm?: (rpc: string, signature: string) => Promise<void>
 }
 
-async function sendDefault(rpc: string, raw: Uint8Array) {
-  try {
-    return await connection(rpc).sendRawTransaction(Buffer.from(raw), {
-      skipPreflight: false,
-      preflightCommitment: 'confirmed',
-    })
-  } catch (err) {
-    throw explainRpc(err, '거래를 검증기로 보내지 못했습니다. 로컬 테스트넷이 켜져 있는지 확인해 주세요.')
-  }
+function pickSignature(body: unknown) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return ''
+  const row = body as Record<string, unknown>
+  return typeof row.signature === 'string' ? row.signature : ''
 }
 
-async function confirmDefault(rpc: string, signature: string) {
-  try {
-    const result = await connection(rpc).confirmTransaction(signature, 'confirmed')
-    if (result.value.err) {
-      throw new Error('거래가 거절되었습니다. 구간을 이미 청구했거나 증명이 맞지 않을 수 있습니다.')
-    }
-  } catch (err) {
-    if (err instanceof Error && err.message.startsWith('거래가 거절')) throw err
-    throw explainRpc(err, RPC_DOWN)
-  }
+function pickExplorer(body: unknown) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return ''
+  const row = body as Record<string, unknown>
+  return typeof row.explorer === 'string' ? row.explorer : ''
 }
 
 export async function runClaim(input: ClaimInput) {
@@ -247,10 +237,18 @@ export async function runClaim(input: ClaimInput) {
   const tx = pickClaimTx(res.body)
   if (!tx) throw new Error('서버가 서명할 거래를 보내지 않았습니다.')
   const signed = signSerialized(input.secretKey, tx)
-  const signature = input.sendRaw
-    ? await input.sendRaw(input.rpcUrl, signed.raw)
-    : await sendDefault(input.rpcUrl, signed.raw)
-  if (input.confirm) await input.confirm(input.rpcUrl, signature)
-  else await confirmDefault(input.rpcUrl, signature)
-  return { signature, explorer: explorerTxUrl(signature, input.rpcUrl) }
+  const submitted = await requestJson(
+    claimSubmitUrl(input.serverUrl),
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ tx: Buffer.from(signed.raw).toString('base64') }),
+    },
+    fetchImpl,
+    20000,
+  )
+  if (!submitted.ok) throw new Error(serverMessage(submitted.status, submitted.body, '서버가 청구 거래를 보내지 못했습니다.'))
+  const signature = pickSignature(submitted.body)
+  if (!signature) throw new Error('서버가 청구 서명을 돌려주지 않았습니다.')
+  return { signature, explorer: pickExplorer(submitted.body) || explorerTxUrl(signature, input.rpcUrl) }
 }

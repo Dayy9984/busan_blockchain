@@ -243,6 +243,7 @@ export function WalletPanel({ state }: { state: PanelState }) {
 
       <GlassCard className="w-full p-4 text-neutral-900">
         <p className="text-xs text-neutral-500">솔라나 청구</p>
+        <p className="mt-1 text-sm leading-relaxed text-neutral-600">수수료는 운영사가 부담합니다.</p>
         <p className="mt-1 text-sm leading-relaxed">{proof ? proofLabel(proof) : proofNote}</p>
         {allowed ? (
           <div className="mt-3">

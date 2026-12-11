@@ -140,7 +140,8 @@ pub mod jamkkan {
     }
 
     /// 포인트 장부 확정. 보상 토큰 전송은 없다. anon_hash 는 sha256(anonId).
-    /// 수수료와 임대료는 claimer 가 낸다. 같은 (epoch, anon_hash) 는 시드가 같아 한 번만 만들어진다.
+    /// claimer 는 서명만 한다. 거래 수수료와 ClaimRecord 임대료는 payer 가 낸다.
+    /// 같은 (epoch, anon_hash) 는 시드가 같아 한 번만 만들어진다.
     pub fn claim(
         ctx: Context<Claim>,
         epoch: u64,
@@ -322,14 +323,15 @@ pub struct PostEpoch<'info> {
 #[derive(Accounts)]
 #[instruction(epoch: u64, anon_hash: [u8; 32])]
 pub struct Claim<'info> {
-    #[account(mut)]
     pub claimer: Signer<'info>,
+    #[account(mut)]
+    pub payer: Signer<'info>,
     #[account(seeds = [b"epoch", epoch.to_le_bytes().as_ref()], bump = epoch_record.bump)]
     pub epoch_record: Account<'info, EpochRecord>,
     /// 시드 epoch + anon_hash. 이미 있으면 init 이 거절해서 재청구가 안 된다.
     #[account(
         init,
-        payer = claimer,
+        payer = payer,
         space = 8 + ClaimRecord::SIZE,
         seeds = [b"claim", epoch.to_le_bytes().as_ref(), anon_hash.as_ref()],
         bump

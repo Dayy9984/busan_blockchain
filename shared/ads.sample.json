@@ -10,8 +10,8 @@
   "title": "부산 센텀 프론트엔드 개발자 채용",
   "body": "React 2년 이상 · 부산 근무 · 이주 지원금",
   "url": "https://example.com/?c=c_busan_fe",
-  "cpmKrw": 15000,
-  "cpcKrw": 500,
+  "cpmKrw": 10000,
+  "cpcKrw": 400,
   "surfaces": [
    "web",
    "cli"
@@ -29,8 +29,8 @@
   "title": "해운 물류 플랫폼 백엔드 채용",
   "body": "Spring·Kotlin · 문현 BIFC 근무",
   "url": "https://example.com/?c=c_busan_be",
-  "cpmKrw": 14000,
-  "cpcKrw": 450,
+  "cpmKrw": 10000,
+  "cpcKrw": 400,
   "surfaces": [
    "web",
    "cli"
@@ -48,8 +48,8 @@
   "title": "스타트업 클라우드 크레딧 100만 원",
   "body": "가입 후 바로 쓰는 서버 크레딧",
   "url": "https://example.com/?c=c_cloud",
-  "cpmKrw": 12000,
-  "cpcKrw": 350,
+  "cpmKrw": 10000,
+  "cpcKrw": 400,
   "surfaces": [
    "web",
    "cli"
@@ -66,7 +66,7 @@
   "title": "H100 시간당 2,900원부터",
   "body": "모델 학습·추론용 GPU 즉시 대여",
   "url": "https://example.com/?c=c_gpu",
-  "cpmKrw": 13000,
+  "cpmKrw": 10000,
   "cpcKrw": 400,
   "surfaces": [
    "web",
@@ -85,8 +85,8 @@
   "title": "Next.js 실전 강의 40% 할인",
   "body": "이번 주까지 · 수료증 제공",
   "url": "https://example.com/?c=c_course_fe",
-  "cpmKrw": 9000,
-  "cpcKrw": 250,
+  "cpmKrw": 10000,
+  "cpcKrw": 400,
   "surfaces": [
    "web",
    "cli"
@@ -104,7 +104,7 @@
   "body": "iOS·안드로이드 실기기 테스트",
   "url": "https://example.com/?c=c_mobile",
   "cpmKrw": 10000,
-  "cpcKrw": 300,
+  "cpcKrw": 400,
   "surfaces": [
    "web",
    "cli"
@@ -121,8 +121,8 @@
   "title": "부산 블록체인 허브 입주 기업 모집",
   "body": "사무 공간·멘토링·투자 연계",
   "url": "https://example.com/?c=c_web3",
-  "cpmKrw": 8000,
-  "cpcKrw": 200,
+  "cpmKrw": 10000,
+  "cpcKrw": 400,
   "surfaces": [
    "web",
    "cli"
@@ -140,8 +140,8 @@
   "title": "현직자 이력서 첨삭 1회 무료",
   "body": "IT·금융·공기업 현직자 연결",
   "url": "https://example.com/?c=c_resume",
-  "cpmKrw": 11000,
-  "cpcKrw": 300,
+  "cpmKrw": 10000,
+  "cpcKrw": 400,
   "surfaces": [
    "web"
   ],
@@ -157,8 +157,8 @@
   "title": "토익 한 달 집중반 모집",
   "body": "온라인 · 첫 주 무료",
   "url": "https://example.com/?c=c_toeic",
-  "cpmKrw": 7000,
-  "cpcKrw": 180,
+  "cpmKrw": 10000,
+  "cpcKrw": 400,
   "surfaces": [
    "web"
   ],
@@ -174,8 +174,8 @@
   "title": "부산 겨울 여행 숙박 20% 할인",
   "body": "해운대·기장 제휴 숙소",
   "url": "https://example.com/?c=c_busan_travel",
-  "cpmKrw": 9000,
-  "cpcKrw": 250,
+  "cpmKrw": 10000,
+  "cpcKrw": 400,
   "surfaces": [
    "web"
   ],
@@ -192,8 +192,8 @@
   "title": "부산 청년 월세 지원 신청 중",
   "body": "만 19~34세 · 최대 월 20만 원",
   "url": "https://example.com/?c=c_youth",
-  "cpmKrw": 6000,
-  "cpcKrw": 150,
+  "cpmKrw": 10000,
+  "cpcKrw": 400,
   "surfaces": [
    "web",
    "cli"
@@ -211,7 +211,7 @@
   "body": "평균 환급액 확인 무료",
   "url": "https://example.com/?c=c_tax",
   "cpmKrw": 10000,
-  "cpcKrw": 300,
+  "cpcKrw": 400,
   "surfaces": [
    "web"
   ],
@@ -227,8 +227,8 @@
   "title": "UI 키트 3,000종 무료 체험",
   "body": "피그마 플러그인 지원",
   "url": "https://example.com/?c=c_design",
-  "cpmKrw": 8000,
-  "cpcKrw": 200,
+  "cpmKrw": 10000,
+  "cpcKrw": 400,
   "surfaces": [
    "web"
   ],
@@ -245,8 +245,8 @@
   "title": "소상공인 SNS 광고 첫 달 무료",
   "body": "부산 지역 업체 우대",
   "url": "https://example.com/?c=c_marketing",
-  "cpmKrw": 7000,
-  "cpcKrw": 200,
+  "cpmKrw": 10000,
+  "cpcKrw": 400,
   "surfaces": [
    "web"
   ],
@@ -262,8 +262,8 @@
   "title": "개발자 노트북 연말 특가",
   "body": "메모리 32GB 모델 무이자",
   "url": "https://example.com/?c=c_laptop",
-  "cpmKrw": 8000,
-  "cpcKrw": 220,
+  "cpmKrw": 10000,
+  "cpcKrw": 400,
   "surfaces": [
    "web"
   ],
@@ -279,8 +279,8 @@
   "title": "친구 초대하면 500P",
   "body": "초대받은 친구도 500P",
   "url": "https://example.com/?c=c_general",
-  "cpmKrw": 3000,
-  "cpcKrw": 0,
+  "cpmKrw": 10000,
+  "cpcKrw": 400,
   "surfaces": [
    "web",
    "cli"
@@ -297,8 +297,8 @@
   "title": "(기본 차단되는 코인 리딩방 광고 예시)",
   "body": "",
   "url": "https://example.com/",
-  "cpmKrw": 50000,
-  "cpcKrw": 2000,
+  "cpmKrw": 10000,
+  "cpcKrw": 400,
   "surfaces": [
    "web",
    "cli"

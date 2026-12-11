@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Keypair, Transaction } from '@solana/web3.js';
+import { Keypair, SystemProgram, Transaction } from '@solana/web3.js';
 import { ACCOUNT_SPACE, PROGRAM_ID, accountDisc, decodeClaim, ixDisc, u64 } from '../lib/program.mjs';
-import { buildUnsignedClaimTx } from '../lib/claim-tx.mjs';
+import { buildUnsignedClaimTx, coSignClaimTx } from '../lib/claim-tx.mjs';
 import { explorerTxUrl } from '../lib/cluster.mjs';
 import { recordLocalnet } from '../settle.mjs';
 
@@ -42,8 +42,48 @@ test('서명 안 된 청구 거래의 수수료 지불자는 사용자 지갑이
   assert.equal(built.accounts[0].name, 'claimer');
   assert.equal(built.accounts[0].pubkey, wallet.publicKey.toBase58());
   assert.equal(built.accounts[0].isSigner, true);
-  assert.equal(built.accounts[2].name, 'claimRecord');
-  assert.equal(built.accounts[2].isWritable, true);
+  assert.equal(built.accounts[0].isWritable, false);
+  const claimRecord = built.accounts.find((row) => row.name === 'claimRecord');
+  assert.equal(claimRecord.isWritable, true);
+  assert.equal(built.accounts.find((row) => row.name === 'payer').pubkey, wallet.publicKey.toBase58());
+});
+
+test('수수료 지불자를 정산 키로 지정하면 사용자는 서명만 한다', () => {
+  const wallet = Keypair.generate();
+  const settler = Keypair.generate();
+  const built = buildUnsignedClaimTx({
+    wallet: wallet.publicKey.toBase58(),
+    epoch: 3,
+    anonHash: Buffer.alloc(32, 9).toString('hex'),
+    amount: 600,
+    proof: [Buffer.alloc(32, 1).toString('hex')],
+    recentBlockhash: Keypair.generate().publicKey.toBase58(),
+    feePayer: settler.publicKey.toBase58(),
+  });
+  const tx = Transaction.from(Buffer.from(built.tx, 'base64'));
+  tx.partialSign(wallet);
+  const partial = tx.serialize({ requireAllSignatures: false, verifySignatures: false }).toString('base64');
+  const signed = coSignClaimTx(partial, settler);
+  assert.equal(signed.verifySignatures(), true);
+  assert.equal(signed.feePayer.toBase58(), settler.publicKey.toBase58());
+  assert.equal(signed.instructions[0].keys[0].isWritable, false);
+  assert.equal(signed.instructions[0].keys[1].pubkey.toBase58(), settler.publicKey.toBase58());
+  assert.equal(built.accounts.find((row) => row.name === 'payer').pubkey, settler.publicKey.toBase58());
+});
+
+test('정산 키는 claim 이 아닌 거래에 서명하지 않는다', () => {
+  const settler = Keypair.generate();
+  const victim = Keypair.generate();
+  const tx = new Transaction({
+    feePayer: settler.publicKey,
+    recentBlockhash: Keypair.generate().publicKey.toBase58(),
+  }).add(SystemProgram.transfer({
+    fromPubkey: settler.publicKey,
+    toPubkey: victim.publicKey,
+    lamports: 1,
+  }));
+  const raw = tx.serialize({ requireAllSignatures: false, verifySignatures: false }).toString('base64');
+  assert.throws(() => coSignClaimTx(raw, settler), /claim 명령이 아닙니다|다른 프로그램/);
 });
 
 test('로컬 탐색기 링크는 커스텀 클러스터 주소다', () => {

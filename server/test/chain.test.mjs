@@ -14,13 +14,18 @@ import { boot, impression, post } from './helpers.mjs';
 
 function chainStub() {
   const blockhash = fakeBlockhash();
+  const settler = Keypair.generate();
   return {
     blockhash,
+    settler,
     api: {
       config: {
         cluster: 'localnet',
         rpc: 'http://127.0.0.1:18899',
         programId: PROGRAM_ID.toBase58(),
+      },
+      settlerPublicKey() {
+        return settler.publicKey.toBase58();
       },
       async blockhash() {
         return { blockhash, lastValidBlockHeight: 42 };
@@ -37,7 +42,7 @@ function chainStub() {
             opsBps: 2000,
             dailyCap: 300,
             authority: 'AUTH',
-            settler: 'SETTLER',
+            settler: settler.publicKey.toBase58(),
             address: 'PARAMS',
           },
           proposals: [],
@@ -45,6 +50,22 @@ function chainStub() {
       },
       buildClaimTx(args) {
         return buildUnsignedClaimTx(args);
+      },
+      async submitClaim(txBase64) {
+        const tx = Transaction.from(Buffer.from(txBase64, 'base64'));
+        if (!tx.feePayer.equals(settler.publicKey)) {
+          throw Object.assign(new Error('수수료 지불자가 정산 키가 아닙니다'), { status: 400 });
+        }
+        if (tx.signatures[0].signature) {
+          throw Object.assign(new Error('서버가 받기 전에 정산 키가 서명했습니다'), { status: 400 });
+        }
+        const user = tx.signatures.find((row) => row.signature && !row.publicKey.equals(settler.publicKey));
+        if (!user) throw Object.assign(new Error('사용자 서명이 없습니다'), { status: 400 });
+        return {
+          ok: true,
+          signature: 'SIGCLAIM',
+          explorer: explorerTxUrl('SIGCLAIM', 'localnet', 'http://127.0.0.1:18899'),
+        };
       },
     },
   };
@@ -100,12 +121,21 @@ test('증명·미서명 청구 거래·체인 조회·대시보드 링크', asyn
       wallet: wallet.publicKey.toBase58(),
     });
     assert.equal(claim.status, 200);
-    assert.equal(claim.json.feePayer, wallet.publicKey.toBase58());
+    assert.equal(claim.json.feePayer, stub.settler.publicKey.toBase58());
     assert.equal(claim.json.recentBlockhash, stub.blockhash);
     assert.equal(claim.json.accounts[0].name, 'claimer');
+    assert.equal(claim.json.accounts[0].isWritable, false);
+    assert.equal(claim.json.accounts.find((row) => row.name === 'payer').pubkey, stub.settler.publicKey.toBase58());
     const tx = Transaction.from(Buffer.from(claim.json.tx, 'base64'));
-    assert.equal(tx.feePayer.toBase58(), wallet.publicKey.toBase58());
+    assert.equal(tx.feePayer.toBase58(), stub.settler.publicKey.toBase58());
     assert.equal(tx.signatures[0].signature, null);
+    tx.partialSign(wallet);
+    const partial = tx.serialize({ requireAllSignatures: false, verifySignatures: false }).toString('base64');
+    const submitted = await post(app.base, '/claim-submit', { tx: partial });
+    assert.equal(submitted.status, 200);
+    assert.equal(submitted.json.signature, 'SIGCLAIM');
+    const missingTx = await post(app.base, '/claim-submit', {});
+    assert.equal(missingTx.status, 400);
 
     const chain = await fetch(`${app.base}/chain`).then((r) => r.json());
     assert.equal(chain.params.userBps, 6000);

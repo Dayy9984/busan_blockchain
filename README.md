@@ -77,8 +77,8 @@ AI에게 질문을 보내거나 에이전트에게 작업을 시킨 뒤, 사용�
 ### 절대 원칙
 
 1. **프롬프트 원문은 기기 밖으로 나가지 않으며 저장도 하지 않습니다(전송 0자).** 주제 분류 결과(`category`)도 서버로 보내지 않습니다.
-2. **주제 분류와 광고 선택은 기기 안에서 끝냅니다.** 서버는 전체 광고 목록(`GET /ads`)을 통째로 내려주어 모든 사용자가 같은 목록을 받고, 기기 안에서 20개 고정 주제(`shared/taxonomy.json`) 키워드 점수로 분류(`shared/classify.js`)해 광고를 고릅니다(`shared/pickAd.js`, Brave 광고와 같은 방식).
-3. **남의 화면에 광고를 끼워 넣지 않습니다.** 크롬 확장 자체 사이드 패널과 Claude Code 공식 `statusLine`만 사용합니다.
+2. **주제 분류와 광고 선택은 기기 안에서 끝냅니다.** 서버는 전체 광고 목록(`GET /ads`)을 통째로 내려주어 모든 사용자가 같은 목록을 받고, 기기 안에서 20개 고정 주제(`shared/taxonomy.json`) 키워드 점수로 분류(`shared/classify.js`)해 광고를 고릅니다(`shared/pickAd.js`, Brave 광고와 같은 방식). 분류 모델은 키워드 점수(MVP) → FastText(베타) → 온디바이스 MiniLM·DistilBERT ONNX(확장) 순으로 올라갑니다. 대규모 생성·확산 모델은 쓰지 않습니다.
+3. **광고는 "생각 중일 때만" 잠깐 뜨는 우리 레이어에만 표시합니다.** 사이트의 문서 구조(DOM)는 건드리지 않고, 확장의 별도 섀도 루트 카드(화면 오른쪽 아래, "잠깐 광고" 표기)를 생각 중에만 붙였다가 답변이 끝나면 뗍니다. 사이드 패널과 Claude Code 공식 `statusLine`도 같은 규칙입니다. 웹스토어 정식 등록 전 각 서비스 약관 검토가 남아 있습니다.
 4. **서버로 보내는 보고 필드는 최소화합니다.** 노출·클릭 보고(`POST /impressions`)에 포함되는 값은 `campaignId`, `surface`, `anonId`, `ts`, `nonce`, `kind`뿐입니다.
 
 ### 데이터 4겹 경계
@@ -93,7 +93,7 @@ AI에게 질문을 보내거나 에이전트에게 작업을 시킨 뒤, 사용�
 ### 체인·목록에 올리지 않는 것
 
 - **블록체인 미기록**: 프롬프트, 주제·카테고리, 노출 원문, `anonId` 문자열 원문(`sha256(utf8(anonId))` 해시만 사용), `nonce`, `surface`, 개별 클릭 시각, 머클 증명 원본(루트만 기록), 서버 장부 JSON.
-- **서버 API 보호**: `GET /epochs`는 머클 증명을 제외해 `anonId`가 목록에 노출되지 않습니다. `SPEC.md` 기준 대시보드(`GET /dashboard`)의 카테고리별 집계는 50건 미만이면 "기타"로 묶습니다.
+- **서버 API 보호**: `GET /epochs`는 머클 증명을 제외해 `anonId`가 목록에 노출되지 않습니다. 광고주에게는 K-익명 코호트 집계만 제공합니다 — `SPEC.md` 기준 대시보드(`GET /dashboard`)의 카테고리별 집계는 50건 미만이면 "기타"로 묶어 소집단 재식별을 막습니다.
 
 ---
 
@@ -137,10 +137,10 @@ AI에게 질문을 보내거나 에이전트에게 작업을 시킨 뒤, 사용�
 | **광고주 키** (`advertiser`) | `solana/.keys/advertiser.json` | `create_campaign` | `Campaign` 임대료 + 예치 람포트 |
 | **창립 멤버** (3그룹) | `solana/.keys/founder-{user,provider,ops}.json` | `propose`, `vote`, `sponsor_member`(스폰서). `init_founder` 당시에는 서명하지 않음 | 제안·투표 계정, 새 멤버 임대료 |
 | **추가 멤버** (3그룹) | `solana/.keys/member-{user,provider,ops}.json` | `sponsor_member`(함께 서명), `vote` | 자기 투표 계정 |
-| **사용자 지갑** (`claimer`) | 파일 없음. 브라우저 `localStorage` / 확장 `chrome.storage.local` (테스트넷 전용) | `claim` | 거래 수수료 + `ClaimRecord` 임대료 |
+| **사용자 지갑** (`claimer`) | 파일 없음. 브라우저 `localStorage` / 확장 `chrome.storage.local` (테스트넷 전용) | `claim` | 없음 — 수수료·`ClaimRecord` 임대료는 정산 키가 대납 |
 
 - 한 공개키는 `Member` PDA가 하나뿐이므로 한 그룹에만 속할 수 있습니다. 정산·광고주·권한·사용자 지갑은 멤버가 아닙니다.
-- 서버는 사용자 비밀키를 받지 않습니다. `POST /claim-tx`는 서명 없는 거래만 내려주고 사용자 지갑이 직접 서명합니다.
+- 서버는 사용자 비밀키를 받지 않습니다. `POST /claim-tx`는 `feePayer = 정산 키`인 미서명 거래만 내려주고 사용자 지갑이 직접 서명합니다. 서명된 거래는 `POST /claim-submit`으로 돌아와 서버가 정산 키로 공동 서명해 제출합니다. 제출 전 서버는 `feePayer`가 정산 키인지, 명령이 `claim` 하나인지 검증해 사용자가 대납 키로 다른 지출을 하지 못하게 막습니다. 사용자는 SOL 없이 서명만 합니다.
 - `Params.authority`와 `Params.settler`는 `initialize` 시 한 번 저장되며 거버넌스로 바꿀 수 없습니다.
 
 ### 2. 온체인 계정 (PDA)
@@ -169,7 +169,7 @@ AI에게 질문을 보내거나 에이전트에게 작업을 시킨 뒤, 사용�
 | `sponsor_member(group)` | `sponsor`, `member_authority` | 스폰서와 같은 그룹(`group < 3`)에 새 `Member` PDA 생성, `Registry` 해당 그룹 인원 +1 |
 | `create_campaign(id, budget, cpm, bond)` | `advertiser` | `budget + bond > 0`. 임대료 + 예치 람포트를 프로그램 소유 계정에 예치 *(현재 인출 명령 없음)* |
 | `post_epoch(epoch, merkle_root, user_total, provider_total, ops_total)` | `settler` | `Params.settler`만 호출. 동일 `epoch` PDA 중복 시 거절(`already in use`). 합계와 잎/bps 일치 검사 및 토큰 이동 없음 |
-| `claim(epoch, anon_hash, amount, proof)` | `claimer` | `proof` 길이 ≤ 16. 잎 해시와 머클 루트 일치 검증 후 `ClaimRecord` 생성(청구자 공개키 기록). 동일 `(epoch, anon_hash)` 재청구는 다른 지갑 포함 `already in use`로 거절. 토큰 전송 없음 |
+| `claim(epoch, anon_hash, amount, proof)` | `claimer` + `payer` | `proof` 길이 ≤ 16. 잎 해시와 머클 루트 일치 검증 후 `ClaimRecord` 생성(청구자 공개키 기록). `claimer`는 서명만 하고 수수료·`ClaimRecord` 임대료는 별도 서명자 `payer`(정산 키)가 부담. 동일 `(epoch, anon_hash)` 재청구는 다른 지갑 포함 `already in use`로 거절. 토큰 전송 없음 |
 | `propose(id, user_bps, provider_bps, ops_bps, daily_cap)` | `proposer` (멤버) | 그룹 무관. 세 bps 합 == 10000, `daily_cap > 0`, 동일 `id` 중복 불가 |
 | `vote(approve)` | `voter` (멤버) | 실행 전 제안에 대해 멤버당 1표(`VoteRecord` PDA로 중복 방지). 표 변경 명령 없음 |
 | `execute()` | `crank` (누구나) | 실행 전 제안에 대해 세 그룹 모두 `counts > 0` 및 `yes * 2 > counts`일 때만 `Params` 갱신 및 `executed = true` |
@@ -181,8 +181,8 @@ AI에게 질문을 보내거나 에이전트에게 작업을 시킨 뒤, 사용�
 | **T1** | 광고주 지갑 → 프로그램 | `create_campaign`: 광고비와 보증금을 캠페인 계정에 예치 | 광고주 |
 | **T2** | 확장·CLI → 서버 | `POST /impressions`: `campaignId`, `surface`, `anonId`, `ts`, `nonce`, `kind` 보고. 서버에서 60/20/20 전 계산·하루 300P 상한·nonce 중복 검사 | 없음 |
 | **T3** | 서버 → 프로그램 | `POST /settle`: 미정산 노출을 묶어 머클 루트 계산 후 정산 키로 `post_epoch` 전송(`localnet` 기본 경로에서는 메모 거래 미전송; `JAMKKAN_CLUSTER=devnet`일 때만 `post_epoch` 대신 메모 거래 `jamkkan:v1:epoch=...` 전송) | 정산 키 |
-| **T4** | 서버 → 사용자 지갑 | `GET /proof/:anonId`(가장 큰 확정 epoch만 조회) 및 `POST /claim-tx`(`{anonId, wallet}`)로 `feePayer = wallet`인 미서명 `claim` 거래(base64) 반환 | 없음 |
-| **T5** | 사용자 지갑 → 프로그램 | `claim`: 사용자가 직접 서명해 로컬 RPC로 전송. 증명 검증 후 `ClaimRecord` 기록, 재청구 거부 | 사용자 |
+| **T4** | 서버 → 사용자 지갑 | `GET /proof/:anonId`(가장 큰 확정 epoch만 조회) 및 `POST /claim-tx`(`{anonId, wallet}`)로 `feePayer = 정산 키`인 미서명 `claim` 거래(base64) 반환 | 없음 |
+| **T5** | 사용자 지갑 → 서버 → 프로그램 | 사용자가 `claim` 거래에만 서명해 `POST /claim-submit`으로 보내면 서버가 `feePayer`·단일 명령 검증 후 정산 키로 공동 서명해 제출. 수수료·임대료는 정산 키 부담. 증명 검증 후 `ClaimRecord` 기록, 재청구 거부 | 사용자 + 정산 키 |
 | **T6** | 그룹 멤버 지갑 → 프로그램 | `propose` · `vote` · `execute`: 분배 비율과 하루 상한 변경 | 멤버 (실행은 누구나) |
 
 **머클 트리 규칙**:
@@ -208,9 +208,11 @@ AI에게 질문을 보내거나 에이전트에게 작업을 시킨 뒤, 사용�
 
 ---
 
-## 테스트넷(로컬 검증기)에서 검증한 것
+## 테스트넷에서 검증한 것
 
-> **확인 사항**: 아래 기록은 모두 **로컬 솔라나 검증기(`http://127.0.0.1:18899`)**에서 실행해 `solana/E2E_RESULT.md`와 `solana/LOCALNET_FLOW.md`에 남긴 결과입니다. 공개 `devnet`이나 `mainnet` 배포·실행 서명은 현재 문서에 확인된 기록이 없습니다. 로컬 탐색기 링크(`?cluster=custom&customUrl=http%3A%2F%2F127.0.0.1%3A18899`)는 해당 원장을 띄운 로컬 브라우저에서만 조회됩니다.
+> **devnet(2026-12-11)**: 프로그램을 공개 devnet에 실제 배포하고 정산 기록·수수료 대납 청구·거버넌스 제안/투표/실행까지 모두 실제 거래로 확인했습니다. 전체 서명과 탐색기 링크는 `solana/DEVNET_RESULT.md`에 있습니다.
+>
+> **로컬 검증기**: 아래 기록은 **로컬 솔라나 검증기(`http://127.0.0.1:18899`)**에서 실행해 `solana/E2E_RESULT.md`와 `solana/LOCALNET_FLOW.md`에 남긴 결과입니다. 로컬 탐색기 링크(`?cluster=custom&customUrl=http%3A%2F%2F127.0.0.1%3A18899`)는 해당 원장을 띄운 로컬 브라우저에서만 조회됩니다.
 
 ### 1. 전체 E2E 검증 (`solana/E2E_RESULT.md`)
 
@@ -405,11 +407,11 @@ cd solana && node verify.mjs <메모_서명>
 
 | 항목 | 링크 / 위치 | 상태 |
 | --- | --- | --- |
-| 공개 저장소 | `https://github.com/Dayy9984/busan_blockchain` | 제출용 공개 저장소 |
+| 공개 저장소 | `https://github.com/OpenScoutAI/busan_blockchain` | `docs/deck/index.html` 기재 주소 (공개·최신 반영 여부 별도 확인 필요) |
 | 프로젝트 소개서 / 발표 덱 | `[제출 링크 입력 예정]` | 저장소 내 `docs/잠깐_프로젝트소개서.pdf`, `docs/deck/deck.pdf` |
-| 3분 데모 영상 | https://youtu.be/kBn0DH7jRfk | YouTube 일부 공개(링크 공개). 길이 1분 42초 |
-| 피칭 영상 | https://youtu.be/dK9ohY6QUE4 | YouTube 일부 공개(링크 공개). 길이 2분 15초 |
-| 솔라나 탐색기 (devnet) | `[devnet 배포·실행 후 링크 입력 예정]` | 현재 로컬 검증기(`127.0.0.1:18899`) 서명만 확인됨 |
+| 3분 데모 영상 | `[제출 링크 입력 예정]` | 저장소 내 `docs/video/demo.mp4` |
+| 피칭 영상 | `[제출 링크 입력 예정]` | 저장소 내 `docs/video/pitch.mp4` |
+| 솔라나 탐색기 (devnet) | [프로그램](https://explorer.solana.com/address/SiWizdaPYwPQo1Z4EcocScrsJAD7mTSCSLSpSvcFqxA?cluster=devnet) · [대납 청구 거래](https://explorer.solana.com/tx/4MdMijcF3smDvfur5kGfDB2AnnHKzFtA4pWjJ9LQJPEBNyNTzxMm7Pk1jUxaY6gaDfzogMWAyWMTZTwnKCiWGC5E?cluster=devnet) · [거버넌스 실행](https://explorer.solana.com/tx/4v6p7wUJptR4ZWdpaBTsodWEyHPmNwHnu63qXRJirpjHzdtuxhGdexmNGfLSpNPLacNJbyzPfZADyqCCwPvyCrw9?cluster=devnet) | devnet 실배포·실행 확인 (`solana/DEVNET_RESULT.md`) |
 
 ---
 

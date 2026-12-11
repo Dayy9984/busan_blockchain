@@ -153,12 +153,15 @@ export function postEpochIx(settler, epoch, root, userTotal, providerTotal, opsT
   ], concat(u64(epoch), raw32(root), u64(userTotal), u64(providerTotal), u64(opsTotal)));
 }
 
-export function claimIx(claimer, epoch, anonHash, amount, proof) {
+export function claimIx(claimer, epoch, anonHash, amount, proof, payer = claimer) {
+  const claimerKey = claimer instanceof PublicKey ? claimer : new PublicKey(claimer);
+  const payerKey = payer instanceof PublicKey ? payer : new PublicKey(payer);
   const [epochRecord] = epochPda(epoch);
   const [claimRecord] = claimPda(epoch, anonHash);
   const siblings = proof.map((p) => raw32(p));
   return ix('claim', [
-    meta(claimer, true, true),
+    meta(claimerKey, true, false),
+    meta(payerKey, true, true),
     meta(epochRecord, false, false),
     meta(claimRecord, false, true),
     meta(SystemProgram.programId, false, false),

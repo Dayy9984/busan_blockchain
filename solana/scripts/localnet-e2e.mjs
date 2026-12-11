@@ -158,7 +158,7 @@ async function main() {
       blockhash: latest.blockhash,
       lastValidBlockHeight: latest.lastValidBlockHeight,
     }, 'confirmed');
-    for (const kp of [settler, claimer, ...founders]) await fund(connection, payer, kp, 2);
+    for (const kp of [settler, ...founders]) await fund(connection, payer, kp, 2);
 
     const deployedText = runCli([
       'program', 'deploy',
@@ -209,13 +209,23 @@ async function main() {
     if (claimAt < 0) throw new Error('증명이 비어 있습니다. 잎을 더 넣어야 합니다');
     const good = tree.leaves[claimAt];
     const goodHash = anonHash(good.anonId);
-    sigs.claim = await sendIx(connection, claimer, [
-      claimIx(claimer.publicKey, epoch, goodHash, good.points, tree.proofs[claimAt]),
-    ]);
+    const claimerBefore = await connection.getBalance(claimer.publicKey, 'confirmed');
+    const settlerBefore = await connection.getBalance(settler.publicKey, 'confirmed');
+    sigs.claim = await sendIx(connection, settler, [
+      claimIx(claimer.publicKey, epoch, goodHash, good.points, tree.proofs[claimAt], settler.publicKey),
+    ], [claimer]);
+    const claimerAfter = await connection.getBalance(claimer.publicKey, 'confirmed');
+    const settlerAfter = await connection.getBalance(settler.publicKey, 'confirmed');
+    if (claimerBefore !== 0 || claimerAfter !== claimerBefore) {
+      throw new Error(`청구자 잔액이 그대로가 아닙니다. 전 ${claimerBefore} 후 ${claimerAfter}`);
+    }
+    if (settlerAfter >= settlerBefore) {
+      throw new Error(`정산 키 잔액이 줄지 않았습니다. 전 ${settlerBefore} 후 ${settlerAfter}`);
+    }
     await expectFail(
-      () => sendIx(connection, claimer, [
-        claimIx(claimer.publicKey, epoch, goodHash, good.points, tree.proofs[claimAt]),
-      ]),
+      () => sendIx(connection, settler, [
+        claimIx(claimer.publicKey, epoch, goodHash, good.points, tree.proofs[claimAt], settler.publicKey),
+      ], [claimer]),
       'already in use',
     );
 
@@ -227,7 +237,9 @@ async function main() {
       return copy;
     });
     await expectFail(
-      () => sendIx(connection, claimer, [claimIx(claimer.publicKey, epoch, badHash, badLeaf.points, badProof)]),
+      () => sendIx(connection, settler, [
+        claimIx(claimer.publicKey, epoch, badHash, badLeaf.points, badProof, settler.publicKey),
+      ], [claimer]),
       'merkle proof rejected',
     );
 
@@ -342,7 +354,7 @@ async function main() {
       `- 캠페인 예치: 예산 ${budget} + 보증금 ${bond} 람포트. 계정 람포트 ${campaignInfo.lamports}`,
       `- 구간 ${epoch} 루트: ${rootHex}`,
       `- 합계: 사용자 ${userTotal} / 제공자 ${providerTotal} / 운영 ${opsTotal}`,
-      `- 청구자: ${claimer.publicKey.toBase58()} (수수료·임대료를 냄)`,
+      `- 청구자: ${claimer.publicKey.toBase58()} (잔액 0, 수수료·임대료는 정산 키)`,
       '- 같은 구간·해시 재청구: 거부됨 (already in use)',
       '- 잘못된 증명: 거부됨 (merkle proof rejected)',
       '- 한 그룹 반대 실행: 거부됨. Params 는 6000/2000/2000, 하루 상한 300 유지',

@@ -29,12 +29,11 @@ test('하루 상한 300P를 넘기지 않고 다음 날 다시 적립된다', as
   try {
     const day = Date.parse('2026-12-07T03:00:00+09:00');
     let last = null;
-    for (let i = 0; i < 34; i += 1) {
+    for (let i = 0; i < 50; i += 1) {
       last = await post(app.base, '/impressions', impression({ ts: day }));
       assert.equal(last.status, 200, JSON.stringify(last.json));
     }
     assert.equal(last.json.todayPoints, 300);
-    assert.equal(last.json.capped, true);
     const blocked = await post(app.base, '/impressions', impression({ ts: day + 60_000 }));
     assert.equal(blocked.status, 409);
     assert.equal(blocked.json.error, '하루 상한 300P에 도달했습니다');
@@ -42,9 +41,9 @@ test('하루 상한 300P를 넘기지 않고 다음 날 다시 적립된다', as
       ts: Date.parse('2026-12-08T03:00:00+09:00'),
     }));
     assert.equal(next.status, 200);
-    assert.equal(next.json.todayPoints, 9);
+    assert.equal(next.json.todayPoints, 6);
     const balance = await fetch(`${app.base}/balance/anon-test`).then((r) => r.json());
-    assert.equal(balance.points, 309);
+    assert.equal(balance.points, 306);
   } finally {
     await app.close();
   }

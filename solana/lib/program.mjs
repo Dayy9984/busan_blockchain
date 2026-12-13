@@ -142,6 +142,19 @@ export function createCampaignIx(advertiser, id, budget, cpm, bond) {
   ], concat(u64(id), u64(budget), u64(cpm), u64(bond)));
 }
 
+export function distributeIx(settler, advertiser, id, amount, provider, ops) {
+  const [params] = paramsPda();
+  const [campaign] = campaignPda(advertiser, id);
+  return ix('distribute', [
+    meta(params, false, false),
+    meta(settler, true, true),
+    meta(advertiser, false, false),
+    meta(campaign, false, true),
+    meta(provider, false, true),
+    meta(ops, false, true),
+  ], concat(u64(id), u64(amount)));
+}
+
 export function postEpochIx(settler, epoch, root, userTotal, providerTotal, opsTotal) {
   const [params] = paramsPda();
   const [epochRecord] = epochPda(epoch);

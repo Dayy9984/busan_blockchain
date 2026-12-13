@@ -165,6 +165,31 @@ pub mod jamkkan {
         Ok(())
     }
 
+    /// 에스크로 집행. 캠페인에 잠긴 광고비에서 정산액(amount, 람포트)을 꺼내
+    /// 파트너 몫과 운영 몫을 즉시 보낸다. 사용자 몫은 계정에 남긴다 —
+    /// 국내 트랙은 포인트(무상 리워드)로 이미 지급됐고, 해외 트랙은 이 잔여분이
+    /// USDC 청구 지급 재원이다. 실서비스는 SPL USDC 잔고로 같은 흐름을 돌린다.
+    pub fn distribute(ctx: Context<Distribute>, id: u64, amount: u64) -> Result<()> {
+        require!(ctx.accounts.settler.key() == ctx.accounts.params.settler, JamkkanError::NotSettler);
+        let params = &ctx.accounts.params;
+        let provider_amount = (amount as u128)
+            .checked_mul(params.provider_bps as u128).ok_or(JamkkanError::Overflow)?
+            / 10_000u128;
+        let ops_amount = (amount as u128)
+            .checked_mul(params.ops_bps as u128).ok_or(JamkkanError::Overflow)?
+            / 10_000u128;
+        let total_out = provider_amount.checked_add(ops_amount).ok_or(JamkkanError::Overflow)? as u64;
+        require!(total_out > 0, JamkkanError::EmptyDeposit);
+        let rent = Rent::get()?.minimum_balance(8 + Campaign::SIZE);
+        let camp = ctx.accounts.campaign.to_account_info();
+        let balance = camp.lamports();
+        require!(balance >= rent.checked_add(total_out).ok_or(JamkkanError::Overflow)?, JamkkanError::InsufficientEscrow);
+        **camp.try_borrow_mut_lamports()? -= total_out;
+        **ctx.accounts.provider.try_borrow_mut_lamports()? += provider_amount as u64;
+        **ctx.accounts.ops.try_borrow_mut_lamports()? += ops_amount as u64;
+        Ok(())
+    }
+
     pub fn propose(
         ctx: Context<Propose>,
         id: u64,
@@ -318,6 +343,28 @@ pub struct PostEpoch<'info> {
     )]
     pub epoch_record: Account<'info, EpochRecord>,
     pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+#[instruction(id: u64, amount: u64)]
+pub struct Distribute<'info> {
+    #[account(seeds = [b"params"], bump = params.bump)]
+    pub params: Account<'info, Params>,
+    #[account(mut)]
+    pub settler: Signer<'info>,
+    /// CHECK: 캠페인 시드 계산에만 쓴다. 서명은 필요 없다.
+    pub advertiser: UncheckedAccount<'info>,
+    /// CHECK: create_campaign 이 프로그램 소유로 만든 계정. 데이터가 있어 시드 검증은 id 를 인자로 받는다.
+    #[account(
+        mut,
+        seeds = [b"campaign", advertiser.key().as_ref(), id.to_le_bytes().as_ref()],
+        bump = campaign.bump,
+    )]
+    pub campaign: Account<'info, Campaign>,
+    #[account(mut)]
+    pub provider: SystemAccount<'info>,
+    #[account(mut)]
+    pub ops: SystemAccount<'info>,
 }
 
 #[derive(Accounts)]
@@ -519,4 +566,6 @@ pub enum JamkkanError {
     EmptyDeposit,
     #[msg("proof too long")]
     ProofTooLong,
+    #[msg("campaign escrow balance too low")]
+    InsufficientEscrow,
 }

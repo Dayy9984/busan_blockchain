@@ -17,6 +17,9 @@ export function toDisk(state) {
     events: state.events,
     daily: plainDaily(state.daily),
     epochs: state.epochs,
+    escrow: state.escrow || null,
+    redemptions: state.redemptions || [],
+    invoices: state.invoices || [],
   };
 }
 
@@ -28,6 +31,9 @@ export function fromDisk(json) {
     events: json.events || [],
     daily,
     epochs: json.epochs || [],
+    escrow: json.escrow || null,
+    redemptions: json.redemptions || [],
+    invoices: json.invoices || [],
   };
 }
 

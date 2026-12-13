@@ -7,6 +7,10 @@ import { dashboardModel, renderDashboard } from './dashboard.mjs';
 import { settleRecorded } from '../../solana/settle.mjs';
 import { defaultChain } from './chain.mjs';
 import { latestProofFor } from './proof.mjs';
+import { deposit, fundCampaign, publicEscrow, settleEscrow } from './escrow.mjs';
+import { createPg } from './payments.mjs';
+import { issueInvoice, listInvoices } from './invoices.mjs';
+import { exchangeCoupon, listCoupons, listExchanges } from './gifticon.mjs';
 
 function loadJson(file) {
   return JSON.parse(readFileSync(file, 'utf8'));
@@ -111,7 +115,13 @@ async function settle(state, body, settleFn, commit) {
     const epochs = pending
       ? state.epochs.map((e) => (e.epoch === pending.epoch ? rec : e))
       : [...state.epochs, rec];
-    commit({ ...state, events, epochs });
+    let committed = { ...state, events, epochs };
+    if (!pending) {
+      // 새 구간만 에스크로 정산. 재시도(기록 보류분)는 첫 커밋 때 이미 반영됐다.
+      const settledEvents = open;
+      committed = settleEscrow(committed, planned.epoch, settledEvents);
+    }
+    commit(committed);
   }
 
   return {
@@ -125,6 +135,7 @@ export function createApp(opts) {
   const names = categoryNames(opts.taxonomyFile);
   const settleFn = opts.settle || settleRecorded;
   const chain = opts.chain || defaultChain();
+  const pg = opts.pg || createPg();
 
   async function handle(req, res) {
     if (req.method === 'OPTIONS') {
@@ -244,6 +255,54 @@ export function createApp(opts) {
           const status = err.status || 503;
           return send(res, status, { ok: false, error: err.message || '청구 거래를 보내지 못했습니다' });
         }
+      }
+      if (req.method === 'POST' && url.pathname === '/payments/charge') {
+        const raw = await readBody(req);
+        let receipt;
+        try {
+          receipt = await pg.charge({ amountKrw: raw.amountKrw, method: raw.method || 'card', orderId: raw.orderId });
+        } catch (err) {
+          return send(res, err.status || 502, { ok: false, error: err.message || '결제 승인 실패' });
+        }
+        const result = await store.exclusive((state, commit) => {
+          const dep = deposit(state, { advertiser: raw.advertiser, amountKrw: receipt.amountKrw });
+          if (!dep.state) return { status: dep.status, body: dep.body };
+          const inv = issueInvoice(dep.state, { advertiser: raw.advertiser, amountKrw: receipt.amountKrw, orderId: receipt.orderId });
+          commit(inv.state || dep.state);
+          return { status: 200, body: { ok: true, payment: receipt, escrow: dep.body, invoice: inv.body.invoice } };
+        });
+        return send(res, result.status, result.body);
+      }
+      if (req.method === 'POST' && url.pathname === '/escrow/fund') {
+        const raw = await readBody(req);
+        const result = await store.exclusive((state, commit) => {
+          const out = fundCampaign(state, raw);
+          if (out.state) commit(out.state);
+          return out;
+        });
+        return send(res, result.status, result.body);
+      }
+      if (req.method === 'GET' && url.pathname === '/escrow') {
+        return send(res, 200, publicEscrow(store.snapshot()));
+      }
+      if (req.method === 'GET' && url.pathname === '/invoices') {
+        return send(res, 200, listInvoices(store.snapshot()));
+      }
+      if (req.method === 'GET' && url.pathname === '/coupons') {
+        return send(res, 200, listCoupons());
+      }
+      if (req.method === 'POST' && url.pathname === '/exchange') {
+        const raw = await readBody(req);
+        const result = await store.exclusive((state, commit) => {
+          const out = exchangeCoupon(state, raw);
+          if (out.state) commit(out.state);
+          return out;
+        });
+        return send(res, result.status, result.body);
+      }
+      const exchanges = url.pathname.match(/^\/exchange\/([^/]+)$/);
+      if (req.method === 'GET' && exchanges) {
+        return send(res, 200, listExchanges(store.snapshot(), decodeURIComponent(exchanges[1])));
       }
       return send(res, 404, { ok: false, error: '없는 경로' });
     } catch (err) {

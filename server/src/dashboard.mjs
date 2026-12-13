@@ -66,11 +66,36 @@ export function dashboardModel(state, ads, names) {
       rivalCount: a.auction?.rivalCount ?? 0,
     }))
     .sort((a, b) => b.clearCpmKrw - a.clearCpmKrw);
-  return { campaigns, categories: bucketCategories(byCat), dist, epochs: state.epochs, auction };
+  const esc = state.escrow || null;
+  const money = esc ? {
+    pools: { user: esc.pools.user / 100, provider: esc.pools.provider / 100, ops: esc.pools.ops / 100 },
+    accounts: Object.entries(esc.accounts).map(([advertiser, a]) => ({ advertiser, balance: a.balance / 100, deposited: a.deposited / 100 })),
+    campaigns: Object.entries(esc.campaigns).map(([id, c]) => ({ id, advertiser: c.advertiser, allocated: c.allocated / 100, spent: c.spent / 100 })),
+    providers: Object.entries(esc.providers).map(([surface, jeon]) => ({ surface, earned: jeon / 100 })),
+  } : null;
+  return { campaigns, categories: bucketCategories(byCat), dist, epochs: state.epochs, auction, money, invoiceCount: (state.invoices || []).length, exchanges: (state.redemptions || []).length };
 }
 
 function safeExplorer(url) {
   return typeof url === 'string' && url.startsWith('https://explorer.solana.com/') ? url : '';
+}
+
+function moneySection(money, invoiceCount, exchanges) {
+  if (!money) return '';
+  const fmt = (n) => n.toLocaleString('ko-KR', { maximumFractionDigits: 2 });
+  const rows = money.campaigns.map((c) => `<tr><td>${escapeHtml(c.id)}</td><td>${escapeHtml(c.advertiser)}</td><td class="num">${fmt(c.allocated)}원</td><td class="num">${fmt(c.spent)}원</td><td class="num">${fmt(c.allocated - c.spent)}원</td></tr>`).join('');
+  const accts = money.accounts.map((a) => `<tr><td>${escapeHtml(a.advertiser)}</td><td class="num">${fmt(a.deposited)}원</td><td class="num">${fmt(a.balance)}원</td></tr>`).join('');
+  const provs = money.providers.map((p) => `${escapeHtml(p.surface)} ${fmt(p.earned)}원`).join(' · ') || '없음';
+  return `<h2>원화 에스크로(모의 결제)</h2>
+  <p class="lead">광고주 예치금이 캠페인 예산으로 배정되고 정산마다 소진액이 빠진다. 풀 배분 60·20·20 — 사용자 풀 ${fmt(money.pools.user)}원(기프티콘 재원) · 파트너 풀 ${fmt(money.pools.provider)}원 · 운영 풀 ${fmt(money.pools.ops)}원. 파트너 수익: ${provs}. 세금계산서 ${invoiceCount}건 · 쿠폰 교환 ${exchanges}건. 결제·세금계산서·쿠폰 발급은 모의 어댑터다.</p>
+  <table>
+    <thead><tr><th>캠페인</th><th>광고주</th><th class="num">배정 예산</th><th class="num">소진</th><th class="num">잔여</th></tr></thead>
+    <tbody>${rows || '<tr><td colspan="5" class="empty">배정된 예산 없음</td></tr>'}</tbody>
+  </table>
+  <table>
+    <thead><tr><th>광고주</th><th class="num">예치 합계</th><th class="num">미배정 잔액</th></tr></thead>
+    <tbody>${accts || '<tr><td colspan="3" class="empty">예치 없음</td></tr>'}</tbody>
+  </table>`;
 }
 
 function chainSection(chain, chainError) {
@@ -185,6 +210,7 @@ export function renderDashboard(model) {
     <thead><tr><th>광고주</th><th>캠페인</th><th class="num">입찰가 CPM</th><th class="num">낙찰가 CPM</th><th class="num">경쟁 입찰</th></tr></thead>
     <tbody>${auctionRows}</tbody>
   </table>
+  ${moneySection(model.money, model.invoiceCount, model.exchanges)}
   <h2>캠페인</h2>
   <table>
     <thead><tr><th>광고주</th><th>캠페인</th><th class="num">노출</th><th class="num">클릭</th><th class="num">지출</th></tr></thead>

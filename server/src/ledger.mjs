@@ -109,11 +109,14 @@ export function recordImpression(state, ads, raw) {
 export function balanceOf(state, anonId, nowMs) {
   let life = 0;
   for (const e of state.events) if (e.anonId === anonId) life += e.userJeon;
+  let spent = 0;
+  for (const r of state.redemptions || []) if (r.anonId === anonId) spent += r.amountJeon;
   const today = state.daily[dayKey(kstDay(nowMs), anonId)] || 0;
   return {
     ok: true,
     anonId,
-    points: won(life),
+    points: won(life - spent),
+    earnedPoints: won(life),
     todayPoints: won(today),
     todayRemaining: won(Math.max(0, DAILY_CAP_JEON - today)),
     cap: 300,

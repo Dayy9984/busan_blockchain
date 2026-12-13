@@ -19,6 +19,7 @@ import {
   claimPda,
   claimIx,
   createCampaignIx,
+  distributeIx,
   decodeCampaign,
   decodeClaim,
   decodeEpoch,
@@ -290,6 +291,40 @@ async function main() {
     if (Number(campaignInfo.lamports) < budget + bond) {
       throw new Error(`예치 람포트가 부족합니다. 계정 ${campaignInfo.lamports} 기대 최소 ${budget + bond}`);
     }
+
+    // 에스크로 집행 — 정산 총액에서 파트너·운영 몫이 에스크로 밖으로 즉시 나간다.
+    // 비율은 거버넌스 가결 후 값(5000·3000·2000)을 그대로 읽어서 기대치를 계산한다.
+    // 수신 지갑은 rent-exempt 를 채운 기존 계정이어야 한다(새 지갑에 소액 입금은 체인이 거절).
+    // 제공자 그룹 창립자와 운영 그룹 창립자 지갑을 그대로 쓴다 — 실서비스에서도 파트너·운영 지갑은 기존 계정.
+    const partnerPay = founders[1];
+    const opsPay = founders[2];
+    const distAmount = 100_000;
+    const paramsNow = decodeParams((await readAccount(connection, paramsKey)).data);
+    const expectedPartner = Number(BigInt(distAmount) * BigInt(paramsNow.providerBps) / 10_000n);
+    const expectedOps = Number(BigInt(distAmount) * BigInt(paramsNow.opsBps) / 10_000n);
+    const campBeforeDist = Number((await readAccount(connection, campaignKey)).lamports);
+    const partnerBefore = await connection.getBalance(partnerPay.publicKey, 'confirmed');
+    const opsBefore = await connection.getBalance(opsPay.publicKey, 'confirmed');
+    sigs.distribute = await sendIx(connection, settler, [
+      distributeIx(settler.publicKey, payer.publicKey, campaignId, distAmount, partnerPay.publicKey, opsPay.publicKey),
+    ]);
+    assertEq('파트너 즉시 지급', await connection.getBalance(partnerPay.publicKey, 'confirmed'), partnerBefore + expectedPartner);
+    assertEq('운영 즉시 지급', await connection.getBalance(opsPay.publicKey, 'confirmed'), opsBefore + expectedOps);
+    const campAfterDist = Number((await readAccount(connection, campaignKey)).lamports);
+    assertEq('에스크로 차감액', campBeforeDist - campAfterDist, expectedPartner + expectedOps);
+    // 사용자 몫은 에스크로에 남는다 — 국내는 포인트 지급이라 온체인 지급 없음, 해외는 USDC 청구 재원.
+    await expectFail(
+      () => sendIx(connection, payer, [
+        distributeIx(payer.publicKey, payer.publicKey, campaignId, distAmount, partnerPay.publicKey, opsPay.publicKey),
+      ]),
+      'not the settler',
+    );
+    await expectFail(
+      () => sendIx(connection, settler, [
+        distributeIx(settler.publicKey, payer.publicKey, campaignId, 999_999_999_999, partnerPay.publicKey, opsPay.publicKey),
+      ]),
+      'escrow balance too low',
+    );
 
     const epochInfo = decodeEpoch((await readAccount(connection, epochPda(epoch)[0])).data);
     if (!epochInfo.merkleRoot.equals(Buffer.from(tree.root))) throw new Error('구간에 기록된 루트가 서버 계산값과 다릅니다');

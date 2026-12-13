@@ -42,7 +42,7 @@ JS 구현은 `shared/classify.js` (ESM, 브라우저와 Node 모두에서 동작
 [{ "id": "c_wanted_fe", "advertiser": "원티드", "category": "career.job",
    "categories": ["career.job","dev.frontend"],
    "title": "프론트엔드 개발자 채용 32건", "body": "React 3년 이상, 부산·원격 가능",
-   "url": "https://example.com/?c=c_wanted_fe", "cpmKrw": 12000, "cpcKrw": 400,
+   "url": "https://example.com/?c=c_wanted_fe", "bidCpmKrw": 12000, "cpcKrw": 400,
    "surfaces": ["web","cli"], "blocked": false }]
 ```
 샘플 광고 최소 15개(부산 IT 기업 채용, 클라우드 크레딧, 개발 강의, 부산 관광·청년 정책 등). 실제 회사 이름은 "예시" 표기 또는 가상 이름.
@@ -50,9 +50,16 @@ JS 구현은 `shared/classify.js` (ESM, 브라우저와 Node 모두에서 동작
 ## 광고 선택 (기기 안)
 `pickAd(ads, category, prefs, history)`:
 - `prefs`: `{ floorKrwPerView, blockedCategories[], maxPerHour }`
-- 후보 = surface 맞고, 차단 카테고리 아님, 노출당 단가(cpm/1000) ≥ floor
-- 카테고리 일치 우선 → 단가 높은 순 → 최근 10분 내 본 광고 제외
+- 후보 = surface 맞고, 차단 카테고리 아님, 노출당 단가(낙찰가/1000) ≥ floor
+- 카테고리 일치 우선 → 입찰가 높은 순 → 최근 10분 내 본 광고 제외
 - 코인 리딩방·도박·대출 카테고리는 기본 차단
+
+## 단가 결정 — 카테고리 실시간 입찰 경매 (`shared/auction.js`)
+- 캠페인은 노출 단가를 직접 정하지 않고 `bidCpmKrw`로 입찰한다.
+- 같은 카테고리를 노리는 캠페인끼리 경쟁. **낙찰가 = 경쟁 캠페인의 최고 입찰가(차상위가)**, 자기 입찰가를 넘지 않는다.
+- 경쟁이 없으면 최저가(floor) 5,000원.
+- 카테고리 수요(경쟁 입찰 수·입찰가)가 높을수록 낙찰가가 오르고, 어떤 가격이든 배분 비율 60·20·20은 동일.
+- `applyAuction(ads)`이 각 캠페인에 `auction: { bidCpmKrw, clearCpmKrw, rivalCount }`를 붙인다. 서버 `/ads`·대시보드·CLI 오프라인 경로 모두 같은 함수를 쓴다.
 
 ## 노출 인정 규칙
 - 웹: 사이드 패널이 보이는 상태에서 광고가 5초 이상 유지 + AI 생성 중이었음
@@ -60,8 +67,8 @@ JS 구현은 `shared/classify.js` (ESM, 브라우저와 Node 모두에서 동작
 - 사람당 하루 상한 300P
 
 ## 포인트 계산 (1P = 1원)
-- 노출 1회 광고비 = cpmKrw / 1000. 분배: 사용자 60% · 광고 자리 제공자 20% · 운영 20%
-- 예: cpm 10,000원 → 노출당 10원 → 사용자 6P
+- 노출 1회 광고비 = 낙찰가(clearCpmKrw) / 1000. 분배: 사용자 60% · 광고 자리 제공자 20% · 운영 20%
+- 예: 낙찰가 11,000원 → 노출당 11원 → 사용자 6.6P
 - 클릭: cpcKrw × 60%
 - 5,000P부터 교환(기프티콘, AI 구독료 지원) — MVP는 화면만
 

@@ -55,7 +55,18 @@ export function dashboardModel(state, ads, names) {
     else dist.views += 1;
   }
   const campaigns = [...byCampaign.values()].sort((a, b) => b.grossJeon - a.grossJeon);
-  return { campaigns, categories: bucketCategories(byCat), dist, epochs: state.epochs };
+  const auction = ads
+    .filter((a) => !a.blocked)
+    .map((a) => ({
+      id: a.id,
+      advertiser: a.advertiser || '',
+      title: a.title || a.id,
+      bidCpmKrw: a.auction?.bidCpmKrw ?? a.bidCpmKrw ?? 0,
+      clearCpmKrw: a.auction?.clearCpmKrw ?? 0,
+      rivalCount: a.auction?.rivalCount ?? 0,
+    }))
+    .sort((a, b) => b.clearCpmKrw - a.clearCpmKrw);
+  return { campaigns, categories: bucketCategories(byCat), dist, epochs: state.epochs, auction };
 }
 
 function safeExplorer(url) {
@@ -96,6 +107,7 @@ function chainSection(chain, chainError) {
 
 export function renderDashboard(model) {
   const { campaigns, categories, dist, epochs, chain, chainError } = model;
+  const auctionRows = (model.auction || []).map((a) => `<tr><td>${escapeHtml(a.advertiser)}</td><td>${escapeHtml(a.title)}</td><td class="num">${a.bidCpmKrw.toLocaleString('ko-KR')}원</td><td class="num"><b>${a.clearCpmKrw.toLocaleString('ko-KR')}원</b></td><td class="num">${a.rivalCount}곳</td></tr>`).join('');
   const campaignRows = campaigns.length
     ? campaigns.map((c) => `<tr>
         <td>${escapeHtml(c.advertiser)}</td>
@@ -167,6 +179,12 @@ export function renderDashboard(model) {
     <div class="card"><span>운영 20%</span><b>${wonText(dist.opsJeon)}원</b></div>
   </section>
   <p class="lead">지출 합계 ${wonText(dist.grossJeon)}원 = 사용자 + 제공자 + 운영.</p>
+  <h2>실시간 입찰 경매</h2>
+  <p class="lead">같은 카테고리를 노리는 캠페인끼리 자동 입찰. 낙찰가는 경쟁 캠페인의 최고 입찰가(차상위가)이며 자기 입찰가를 넘지 않습니다. 경쟁이 없으면 최저가 5,000원. 카테고리 수요가 높을수록 낙찰가가 오르고, 어떤 가격이든 배분 비율은 60·20·20으로 같습니다.</p>
+  <table>
+    <thead><tr><th>광고주</th><th>캠페인</th><th class="num">입찰가 CPM</th><th class="num">낙찰가 CPM</th><th class="num">경쟁 입찰</th></tr></thead>
+    <tbody>${auctionRows}</tbody>
+  </table>
   <h2>캠페인</h2>
   <table>
     <thead><tr><th>광고주</th><th>캠페인</th><th class="num">노출</th><th class="num">클릭</th><th class="num">지출</th></tr></thead>

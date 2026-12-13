@@ -117,6 +117,8 @@ export function normalizeState(state) {
     title: String(adSrc.title || '').replace(/[\u0000-\u001f\u007f]/g, ''),
     url,
     cpmKrw: Number(adSrc.cpmKrw) || 0,
+    bidCpmKrw: Number(adSrc.bidCpmKrw) || 0,
+    clearCpmKrw: Number(adSrc.clearCpmKrw) || 0,
     cpcKrw: Number(adSrc.cpcKrw) || 0,
   } : null;
   return {

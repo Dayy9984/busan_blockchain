@@ -29,7 +29,8 @@ test('하루 상한 300P를 넘기지 않고 다음 날 다시 적립된다', as
   try {
     const day = Date.parse('2026-12-07T03:00:00+09:00');
     let last = null;
-    for (let i = 0; i < 50; i += 1) {
+    // 낙찰가 11,000원(CPM) 기준 사용자 몫은 회당 6.6P. 45회에 297P, 46회째에 3P만 채워 300P.
+    for (let i = 0; i < 46; i += 1) {
       last = await post(app.base, '/impressions', impression({ ts: day }));
       assert.equal(last.status, 200, JSON.stringify(last.json));
     }
@@ -41,9 +42,9 @@ test('하루 상한 300P를 넘기지 않고 다음 날 다시 적립된다', as
       ts: Date.parse('2026-12-08T03:00:00+09:00'),
     }));
     assert.equal(next.status, 200);
-    assert.equal(next.json.todayPoints, 6);
+    assert.equal(next.json.todayPoints, 6.6);
     const balance = await fetch(`${app.base}/balance/anon-test`).then((r) => r.json());
-    assert.equal(balance.points, 306);
+    assert.equal(balance.points, 306.6);
   } finally {
     await app.close();
   }

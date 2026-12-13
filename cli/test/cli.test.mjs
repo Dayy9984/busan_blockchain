@@ -327,7 +327,7 @@ test('jamkkan demo 명령이 6초 시연 후 포인트를 적립함', async () =
   const res = run(home, ['demo']);
   assert.equal(res.status, 0, res.stderr);
   assert.match(res.stdout, /\[시연\] 프롬프트 제출/);
-  assert.match(res.stdout, /응답 종료. 노출 \d+P/);
+  assert.match(res.stdout, /응답 종료. 노출 \d+(?:\.\d+)?P/);
   assert.match(res.stdout, /\u001b\]8;;/);
   assert.equal(res.stdout.includes('tailwind'), false);
   assert.equal(loadState(home).thinking, false);

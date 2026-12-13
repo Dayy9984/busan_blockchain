@@ -1,4 +1,5 @@
 import { createServer as createHttp } from 'node:http';
+import { applyAuction } from '../../shared/auction.js';
 import { readFileSync } from 'node:fs';
 import { balanceOf, planEpoch, publicEpoch, recordImpression } from './ledger.mjs';
 import { createStore } from './store.mjs';
@@ -134,7 +135,7 @@ export function createApp(opts) {
     const url = new URL(req.url || '/', 'http://127.0.0.1');
     try {
       if (req.method === 'GET' && url.pathname === '/ads') {
-        return send(res, 200, loadJson(opts.adsFile));
+        return send(res, 200, applyAuction(loadJson(opts.adsFile)));
       }
       if (req.method === 'GET' && url.pathname === '/epochs') {
         const epochs = store.snapshot().epochs.map(publicEpoch);
@@ -146,7 +147,7 @@ export function createApp(opts) {
         return send(res, 200, balanceOf(store.snapshot(), anonId, Date.now()));
       }
       if (req.method === 'GET' && url.pathname === '/dashboard') {
-        const ads = loadJson(opts.adsFile);
+        const ads = applyAuction(loadJson(opts.adsFile));
         const model = dashboardModel(store.snapshot(), ads, names);
         let chainState = null;
         let chainError = '';
@@ -180,7 +181,7 @@ export function createApp(opts) {
       if (req.method === 'POST' && url.pathname === '/impressions') {
         const raw = await readBody(req);
         const result = await store.exclusive((state, commit) => {
-          const out = recordImpression(state, loadJson(opts.adsFile), raw);
+          const out = recordImpression(state, applyAuction(loadJson(opts.adsFile)), raw);
           if (out.state) commit(out.state);
           return out;
         });

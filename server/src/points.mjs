@@ -31,8 +31,12 @@ export function splitGross(grossKrw) {
   };
 }
 
+export function viewGrossKrw(ad) {
+  return ((ad?.auction?.clearCpmKrw ?? ad?.bidCpmKrw ?? ad?.cpmKrw) || 0) / 1000;
+}
+
 export function splitView(ad) {
-  return splitGross((ad.cpmKrw || 0) / 1000);
+  return splitGross(viewGrossKrw(ad));
 }
 
 export function splitClick(ad) {

@@ -107,7 +107,8 @@ test('광고 선택은 카테고리, 최저 단가, 최근 본 광고, 기본 �
     now,
     ledger,
   });
-  assert.equal(next.ad.id, 'c_course_fe');
+  // 입찰가 순: c_busan_fe(12,000) 다음은 c_busan_fe2(9,500) — 경매 순위가 입찰가 기준
+  assert.equal(next.ad.id, 'c_busan_fe2');
 
   const pricey = chooseAd({
     ads,

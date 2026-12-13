@@ -7,7 +7,7 @@ ROOT="$(cd "$EXT/.." && pwd)"
 DEST="$EXT/lib"
 mkdir -p "$DEST"
 mkdir -p "$DEST/img" && cp "$ROOT"/shared/img/*.jpg "$DEST/img/"
-for f in classify.js taxonomy.js pickAd.js ads.sample.json; do
+for f in classify.js taxonomy.js pickAd.js auction.js ads.sample.json; do
   cp "$ROOT/shared/$f" "$DEST/$f"
 done
 echo "synced shared -> extension/lib"

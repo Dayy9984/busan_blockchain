@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { spawn } from 'node:child_process';
 import { classify, categoryName } from '../../shared/classify.js';
 import { pickAd, userPoints } from '../../shared/pickAd.js';
+import { applyAuction } from '../../shared/auction.js';
 import { projectHint } from './project.js';
 import { formatPoints, formatStatusLine } from './format.js';
 import { fetchAds, fetchBalance, postImpression } from './net.js';
@@ -56,11 +57,11 @@ export async function loadAds(home, server) {
   const fresh = await fetchAds(server);
   if (fresh) {
     writeJson(adsCachePath(home), { ts: Date.now(), ads: fresh });
-    return fresh;
+    return applyAuction(fresh);
   }
   const cached = readJson(adsCachePath(home));
-  if (cached && Array.isArray(cached.ads)) return cached.ads;
-  return sampleAds();
+  if (cached && Array.isArray(cached.ads)) return applyAuction(cached.ads);
+  return applyAuction(sampleAds());
 }
 
 function hourCount(ledger, now) {
@@ -144,6 +145,8 @@ function slimAd(ad) {
     title: ad.title,
     url: ad.url,
     cpmKrw: ad.cpmKrw,
+    bidCpmKrw: ad.bidCpmKrw,
+    clearCpmKrw: ad.auction?.clearCpmKrw,
     cpcKrw: ad.cpcKrw,
   };
 }
